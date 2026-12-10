@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group { display: flex; flex-direction: column; gap: 3px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1a73e8;
+}
+.title {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
+  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+}
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+}
+.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.line-solid-blue { width: 22px; height: 0; border-top: 2.5px solid #1a73e8; }
+.line-dashed-green { width: 22px; height: 0; border-top: 2.5px dashed #1e8e3e; }
+.legend-right { display: inline-flex; align-items: center; gap: 12px; }
+.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+.watermark {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+}
+.wm-mark {
+  width: 8px; height: 8px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .tx-outer {
+      background: #f3e8fd;
+      border: 2px solid #c084fc;
+      border-radius: 20px;
+      padding: 18px 20px 20px;
+      margin-top: 14px;
+    }
+    .tx-outer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .auth-bar {
+      background: #e8f0fe;
+      border: 1.5px solid #aecbfa;
+      border-radius: 16px;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .auth-t { font-size: 14px; font-weight: 800; color: #202124; }
+    .auth-d { font-size: 12px; color: #5f6368; }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .step-box {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 14px;
+      padding: 14px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(60, 64, 67, 0.05);
+    }
+    .step-box.pure {
+      background: #e6f4ea;
+      border: 1.5px dashed #1e8e3e;
+    }
+    .step-box.commit {
+      background: #202124;
+      color: #f8f9fa;
+      border: none;
+    }
+    .s-num {
+      display: inline-flex; width: 22px; height: 22px; border-radius: 999px;
+      background: #1a73e8; color: #ffffff; font-size: 11px; font-weight: 800;
+      align-items: center; justify-content: center;
+    }
+    .step-box.pure .s-num { background: #1e8e3e; }
+    .step-box.commit .s-num { background: #8ab4f8; color: #202124; }
+    .s-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .s-title { font-size: 13.5px; font-weight: 800; margin-top: 8px; margin-bottom: 4px; }
+    .s-desc { font-size: 11.8px; line-height: 1.46; color: #5f6368; }
+    .step-box.pure .s-desc { color: #137333; }
+    .step-box.commit .s-desc { color: #bdc1c6; }
+    .s-foot {
+      padding-top: 8px;
+      border-top: 1px solid rgba(60, 64, 67, 0.1);
+      font-size: 10.8px;
+      font-weight: 700;
+      color: #174ea6;
+    }
+    .step-box.pure .s-foot { color: #0d652d; }
+    .step-box.commit .s-foot { border-top-color: rgba(255,255,255,0.14); color: #8ab4f8; }
+    .guardrails {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .g-card {
+      background: #fef7e0;
+      border: 1.5px solid #f9ab00;
+      border-radius: 13px;
+      padding: 12px 15px;
+    }
+    .g-card.red {
+      background: #fce8e6;
+      border-color: #f6aea9;
+    }
+    .g-t { font-size: 12.5px; font-weight: 800; color: #202124; margin-bottom: 3px; }
+    .g-card.red .g-t { color: #a50e0e; }
+    .g-d { font-size: 11.6px; color: #3c4043; line-height: 1.44; }
+    .g-card.red .g-d { color: #a50e0e; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Transaction &amp; Concurrency</div>
+            <div class="title">Command Transaction &amp; Idempotency Pipeline</div>
+          </div>
+          <div class="badge-pill mono">Single Outer Transaction / Deadlock-Free Lock Order</div>
+        </div>
+
+        <div class="auth-bar">
+          <div>
+            <div class="auth-t">0. Edge Authentication &amp; Principal Resolution</div>
+            <div class="auth-d">Derive actor identity exclusively from verified session/token principal. Never trust ownerId from the request body.</div>
+          </div>
+          <span class="tag tag-blue mono">Before Transaction</span>
+        </div>
+
+        <div class="tx-outer">
+          <div class="tx-outer-head">
+            <div>
+              <span class="tag tag-purple mono">Application Use Case: Outer Transaction</span>
+              <span style="margin-left:10px;font-size:12px;color:#5f6368;font-weight:600;">Cross-feature APIs join this transaction; never open REQUIRES_NEW</span>
+            </div>
+            <span class="tag tag-dark mono">Propagation.MANDATORY</span>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-box">
+              <div>
+                <div class="s-head"><span class="s-num">1</span><span class="tag tag-blue">Lifecycle Guard</span></div>
+                <div class="s-title">Sorted Lock &amp; Active Check</div>
+                <div class="s-desc">Sort and deduplicate target account IDs, acquire row locks in deterministic order, and verify accounts are still ACTIVE.</div>
+              </div>
+              <div class="s-foot mono">Prevents deadlocks &amp; withdrawal races</div>
+            </div>
+
+            <div class="step-box">
+              <div>
+                <div class="s-head"><span class="s-num">2</span><span class="tag tag-purple">Idempotency</span></div>
+                <div class="s-title">Receipt Lookup</div>
+                <div class="s-desc">Check stored receipt for the client's Idempotency-Key. If already applied, return stored outcome metadata immediately.</div>
+              </div>
+              <div class="s-foot mono">No duplicate writes on retry</div>
+            </div>
+
+            <div class="step-box pure">
+              <div>
+                <div class="s-head"><span class="s-num">3</span><span class="tag tag-green">Pure Domain</span></div>
+                <div class="s-title">Policy &amp; Revision Check</div>
+                <div class="s-desc">Only for new commands: evaluate ownership, permissions, and expected revision using locked facts and explicit Instant.</div>
+              </div>
+              <div class="s-foot mono">Stateless &amp; deterministic</div>
+            </div>
+
+            <div class="step-box commit">
+              <div>
+                <div class="s-head"><span class="s-num">4</span><span class="tag" style="background:#3c4043;color:#ceead6;">Atomic Commit</span></div>
+                <div class="s-title">Write Data + Receipt</div>
+                <div class="s-desc">Persist the domain mutation and its idempotency receipt in the exact same DB commit so outcomes never diverge.</div>
+              </div>
+              <div class="s-foot mono">Single PostgreSQL commit</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="guardrails">
+          <div class="g-card">
+            <div class="g-t">Revocation Commits Before Error Response</div>
+            <div class="g-d">In token refresh/auth flows that must record revocation on failure, return revocation as a value, commit the transaction first, then map to HTTP error.</div>
+          </div>
+          <div class="g-card red">
+            <div class="g-t">Keep Slow I/O Out of Row Locks</div>
+            <div class="g-d">Never perform external HTTP calls, file I/O, or bulk cleanup while holding account row locks; commit state + job record first and run async workers outside.</div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch" style="background:#d8b4fe;"></span> Single Outer Transaction</span>
+            <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> Pure Domain Evaluation</span>
+            <span class="legend-item"><span class="swatch" style="background:#202124;"></span> Atomic Mutation + Receipt</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">guides/backend/000-architecture.md</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

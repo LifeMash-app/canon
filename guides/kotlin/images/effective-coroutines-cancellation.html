@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a73e8;
+}
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  color: #5f6368;
+}
+.mono {
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.node-card {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+}
+.node-card + .node-card { margin-top: 10px; }
+.node-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #202124;
+  margin-bottom: 3px;
+}
+.node-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5f6368;
+}
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.line-solid-blue {
+  width: 24px; height: 0; border-top: 2.5px solid #1a73e8;
+}
+.line-dashed-green {
+  width: 24px; height: 0; border-top: 2.5px dashed #1e8e3e;
+}
+.line-dashed-red {
+  width: 24px; height: 0; border-top: 2.5px dashed #d93025;
+}
+.swatch {
+  width: 12px; height: 12px; border-radius: 4px; display: inline-block;
+}
+.legend-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.wm-sep {
+  width: 1px;
+  height: 13px;
+  background: #dadce0;
+  display: inline-block;
+}
+.watermark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #5f6368;
+}
+.wm-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .compare-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-bad {
+      background: #fce8e6;
+      border: 1.5px solid #f6aea9;
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+    .panel-good {
+      background: #e6f4ea;
+      border: 1.5px solid #a8dab5;
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .code-head {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #202124;
+      background: #ffffff;
+      border: 1px solid rgba(60, 64, 67, 0.14);
+      border-radius: 8px;
+      padding: 4px 10px;
+    }
+    .lanes {
+      background: #ffffff;
+      border: 1px solid rgba(60, 64, 67, 0.12);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .lane {
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    .lane-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lane-name { font-size: 12.5px; font-weight: 700; color: #202124; }
+    .lane-sub { font-size: 11px; color: #5f6368; }
+    .track {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .track-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: #dadce0;
+      transform: translateY(-50%);
+    }
+    .dot {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #1a73e8;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      box-shadow: 0 1px 3px rgba(26, 115, 232, 0.35);
+    }
+    .bar {
+      position: absolute;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    .bar-dark { background: #202124; color: #f8f9fa; }
+    .bar-cleanup { background: #e8f0fe; border: 2px dashed #1a73e8; color: #174ea6; }
+    .bar-race { background: #fce8e6; border: 2px solid #d93025; color: #a50e0e; }
+    .bar-blue { background: #1a73e8; color: #ffffff; }
+    .bar-green { background: #1e8e3e; color: #ffffff; }
+    .time-axis {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 2px solid #202124;
+      padding-top: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #202124;
+    }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Kotlin Coroutines &amp; Flow</div>
+            <div class="title">Manual Job Cancel vs Structured collectLatest</div>
+          </div>
+          <div class="badge-pill mono">Wait for Cleanup Before Next Execution</div>
+        </div>
+
+        <div class="compare-stack">
+          <div class="panel-bad">
+            <div class="panel-head">
+              <span class="tag tag-red">Avoid</span>
+              <span class="code-head mono">job?.cancel(); job = scope.launch { ... }</span>
+            </div>
+            <div class="lanes">
+              <div class="lane">
+                <div class="lane-label">
+                  <div class="lane-name">Input Events</div>
+                  <div class="lane-sub mono">triggers</div>
+                </div>
+                <div class="track">
+                  <div class="track-line"></div>
+                  <div class="dot mono" style="left: 4%;">Q1</div>
+                  <div class="dot mono" style="left: 38%;">Q2</div>
+                </div>
+              </div>
+              <div class="lane">
+                <div class="lane-label">
+                  <div class="lane-name">Previous Work</div>
+                  <div class="lane-sub mono">job #1</div>
+                </div>
+                <div class="track">
+                  <div class="track-line"></div>
+                  <div class="bar bar-dark" style="left: 6%; width: 32%;">Running Q1</div>
+                  <div class="bar bar-cleanup" style="left: 39%; width: 22%;">Cancelling / Cleanup</div>
+                  <div class="bar bar-race" style="left: 62%; width: 28%;">Stale Result Overwrites State</div>
+                </div>
+              </div>
+              <div class="lane">
+                <div class="lane-label">
+                  <div class="lane-name">Latest Work</div>
+                  <div class="lane-sub mono">job #2</div>
+                </div>
+                <div class="track">
+                  <div class="track-line"></div>
+                  <div class="bar bar-blue" style="left: 40%; width: 32%;">Starts Concurrently (Overlap)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-good">
+            <div class="panel-head">
+              <span class="tag tag-green">Recommended</span>
+              <span class="code-head mono">triggers.collectLatest { ... } / flatMapLatest</span>
+            </div>
+            <div class="lanes">
+              <div class="lane">
+                <div class="lane-label">
+                  <div class="lane-name">Input Events</div>
+                  <div class="lane-sub mono">triggers</div>
+                </div>
+                <div class="track">
+                  <div class="track-line"></div>
+                  <div class="dot mono" style="left: 4%;">Q1</div>
+                  <div class="dot mono" style="left: 38%;">Q2</div>
+                </div>
+              </div>
+              <div class="lane">
+                <div class="lane-label">
+                  <div class="lane-name">Previous Work</div>
+                  <div class="lane-sub mono">inner #1</div>
+                </div>
+                <div class="track">
+                  <div class="track-line"></div>
+                  <div class="bar bar-dark" style="left: 6%; width: 32%;">Running Q1</div>
+                  <div class="bar bar-cleanup" style="left: 39%; width: 20%;">Await Cancel &amp; Cleanup</div>
+                </div>
+              </div>
+              <div class="lane">
+                <div class="lane-label">
+                  <div class="lane-name">Latest Work</div>
+                  <div class="lane-sub mono">inner #2</div>
+                </div>
+                <div class="track">
+                  <div class="track-line"></div>
+                  <div class="bar bar-green" style="left: 61%; width: 35%;">Starts After Q1 Cleanup (No Race)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-axis">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch" style="background:#202124;"></span> Active Work</span>
+            <span class="legend-item"><span class="swatch" style="background:#e8f0fe;border:1.5px dashed #1a73e8;"></span> Cleanup Window</span>
+            <span class="legend-item"><span class="swatch" style="background:#fce8e6;border:1.5px solid #d93025;"></span> State Race / Overwrite</span>
+            <span class="legend-item"><span class="swatch" style="background:#1e8e3e;"></span> Safe Sequential Handoff</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">Time -&gt;</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

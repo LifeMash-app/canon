@@ -17,7 +17,11 @@ jobs:
         run: python3 tools/conventions/build.py --check
       - name: Check AGENTS.md sync
         run: python3 tools/conventions/sync_agents.py --self --check
+      - name: Check diagram HTML/PNG pairs
+        run: python3 tools/diagrams/render.py --check-pairs
       - name: Run conventions tool tests
         run: python3 -m unittest discover -s tools/conventions -v
+      - name: Run diagram tool tests
+        run: python3 -m unittest discover -s tools/diagrams -v
       - name: Run UI DFS tool tests
         run: python3 -m unittest discover -s tools/ui-dfs -v

@@ -6,7 +6,7 @@
 
 - 문서를 고친 뒤 `python3 tools/conventions/build.py --check`로 표기 규칙(`W-04`, `W-05`, `W-07`)과 내부 링크, 규칙 ID, 라우팅 스키마를 확인합니다.
 - `python3 tools/conventions/sync_agents.py --self --check`로 이 파일의 생성 구간이 최신 상태인지 확인합니다.
-- 도구 스크립트를 고쳤으면 `python3 -m unittest discover -s tools/conventions`와 `python3 -m unittest discover -s tools/ui-dfs`로 모든 테스트 통과를 확인합니다.
+- 도구 스크립트나 다이어그램을 고쳤으면 `python3 tools/diagrams/render.py --check-pairs`와 `python3 -m unittest discover -s tools/conventions`, `python3 -m unittest discover -s tools/diagrams`, `python3 -m unittest discover -s tools/ui-dfs`로 모든 검사와 테스트 통과를 확인합니다.
 
 <!-- principles:start -->
 <!-- sync_agents.py가 principles와 routing.json에서 만듭니다. 이 구간을 직접 고치지 않습니다. -->

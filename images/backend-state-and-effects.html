@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a73e8;
+}
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  color: #5f6368;
+}
+.mono {
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.node-card {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+}
+.node-card + .node-card { margin-top: 10px; }
+.node-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #202124;
+  margin-bottom: 3px;
+}
+.node-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5f6368;
+}
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.line-solid-blue {
+  width: 24px; height: 0; border-top: 2.5px solid #1a73e8;
+}
+.line-dashed-green {
+  width: 24px; height: 0; border-top: 2.5px dashed #1e8e3e;
+}
+.line-dashed-red {
+  width: 24px; height: 0; border-top: 2.5px dashed #d93025;
+}
+.swatch {
+  width: 12px; height: 12px; border-radius: 4px; display: inline-block;
+}
+.legend-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.wm-sep {
+  width: 1px;
+  height: 13px;
+  background: #dadce0;
+  display: inline-block;
+}
+.watermark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #5f6368;
+}
+.wm-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .layers-3 {
+      display: grid;
+      grid-template-columns: 245px 70px 1fr 78px 282px;
+      align-items: stretch;
+    }
+    .zone-http {
+      background: #e8f0fe;
+      border: 1.5px solid #aecbfa;
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+    .zone-exec {
+      background: #f3e8fd;
+      border: 1.5px solid #c084fc;
+      border-radius: 18px;
+      padding: 18px 18px;
+    }
+    .zone-domain {
+      background: #e6f4ea;
+      border: 1.5px dashed #1e8e3e;
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+    .z-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #202124;
+      margin-top: 8px;
+      margin-bottom: 2px;
+    }
+    .z-sub {
+      font-size: 11.5px;
+      color: #5f6368;
+      margin-bottom: 14px;
+    }
+    .arrow-mid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .a-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1a73e8;
+    }
+    .a-row-green { color: #137333; }
+    .forbid {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1.5px solid #34a853;
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .forbid-t {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0d652d;
+      margin-bottom: 4px;
+    }
+    .forbid-d {
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: #137333;
+    }
+    .db-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .db-card-dark {
+      background: #202124;
+      color: #f8f9fa;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .db-card-sand {
+      background: #fef7e0;
+      border: 1.5px solid #f9ab00;
+      color: #202124;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .db-t { font-size: 13.5px; font-weight: 800; margin-bottom: 3px; }
+    .db-d { font-size: 11.8px; opacity: 0.85; line-height: 1.4; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Backend Architecture</div>
+            <div class="title">Pure Domain Policies &amp; Explicit Execution Boundary</div>
+          </div>
+          <div class="badge-pill mono">Functional Core / Imperative Shell</div>
+        </div>
+
+        <div class="layers-3">
+          <div class="zone-http">
+            <span class="tag tag-blue">HTTP Layer</span>
+            <div class="z-title">Web Adapter</div>
+            <div class="z-sub mono">features/*/web</div>
+            <div class="node-card">
+              <div class="node-title">Principal &amp; Session Auth</div>
+              <div class="node-desc">Cookie / Bearer verification at edge</div>
+            </div>
+            <div class="node-card">
+              <div class="node-title">Input Validation</div>
+              <div class="node-desc">Request DTO shape &amp; bounds</div>
+            </div>
+            <div class="node-card">
+              <div class="node-title">Error Mapping</div>
+              <div class="node-desc">Stable code, requestId, JSON</div>
+            </div>
+          </div>
+
+          <div class="arrow-mid">
+            <div class="a-row">
+              <span>Request</span>
+              <svg width="36" height="14" viewBox="0 0 36 14"><path d="M2 7H31M26 2L32 7L26 12" stroke="#1a73e8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="a-row">
+              <svg width="36" height="14" viewBox="0 0 36 14"><path d="M34 7H5M10 2L4 7L10 12" stroke="#1a73e8" stroke-width="2" stroke-dasharray="4 3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Response</span>
+            </div>
+          </div>
+
+          <div class="zone-exec">
+            <span class="tag tag-purple">Execution Boundary</span>
+            <div class="z-title">Transactional Use Case</div>
+            <div class="z-sub mono">features/*/application (Spring MVC + JDBC)</div>
+            <div class="node-card">
+              <div class="node-title">1. Ordered Locks &amp; Typed JDBC Read</div>
+              <div class="node-desc">Acquire row locks in sorted ID order and validate required UUID, Instant, and Long fields at the boundary.</div>
+            </div>
+            <div class="node-card">
+              <div class="node-title">2. Invoke Pure Domain Policy</div>
+              <div class="node-desc">Pass locked facts and an explicit clock value (Instant) into stateless domain rules.</div>
+            </div>
+            <div class="node-card">
+              <div class="node-title">3. Commit Effects &amp; Return Result</div>
+              <div class="node-desc">Commit mutations, idempotency receipts, or revocations first, then trigger external cleanup and HTTP response.</div>
+            </div>
+          </div>
+
+          <div class="arrow-mid">
+            <div class="a-row a-row-green">
+              <span>Facts+Clock</span>
+              <svg width="40" height="14" viewBox="0 0 40 14"><path d="M2 7H35M30 2L36 7L30 12" stroke="#137333" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="a-row a-row-green">
+              <svg width="40" height="14" viewBox="0 0 40 14"><path d="M38 7H5M10 2L4 7L10 12" stroke="#137333" stroke-width="2" stroke-dasharray="4 3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Decision</span>
+            </div>
+          </div>
+
+          <div class="zone-domain">
+            <span class="tag tag-green">Domain Layer</span>
+            <div class="z-title">Pure Policies</div>
+            <div class="z-sub mono">features/*/domain (ArchUnit)</div>
+            <div class="node-card">
+              <div class="node-title mono">SessionLifetimePolicy</div>
+              <div class="node-desc">Evaluates absolute &amp; idle expiry using explicit Instant</div>
+            </div>
+            <div class="node-card">
+              <div class="node-title mono">AccessPolicy</div>
+              <div class="node-desc">Computes read authorization from verified facts</div>
+            </div>
+            <div class="forbid">
+              <div class="forbid-t">Zero Side Effects</div>
+              <div class="forbid-d">No HTTP, SQL, system clock, file I/O, network, or async executors</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="db-strip">
+          <div class="db-card-dark">
+            <div>
+              <div class="db-t">PostgreSQL (runtime role)</div>
+              <div class="db-d">DML-only credentials for the HTTP server runtime. Schema DDL is revoked.</div>
+            </div>
+            <span class="tag" style="background:#3c4043;color:#8ab4f8;">DML Only</span>
+          </div>
+          <div class="db-card-sand">
+            <div>
+              <div class="db-t">PostgreSQL (migrator role)</div>
+              <div class="db-d">Standalone migration CLI without HTTP classes executes expand/contract DDL.</div>
+            </div>
+            <span class="tag tag-amber">DDL CLI</span>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="line-solid-blue"></span> Synchronous Call</span>
+            <span class="legend-item"><span class="line-dashed-green"></span> Pure Value Return</span>
+            <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> ArchUnit-Enforced Pure Domain</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">guides/backend/000-architecture.md</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

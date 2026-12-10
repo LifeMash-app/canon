@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group { display: flex; flex-direction: column; gap: 3px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1a73e8;
+}
+.title {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
+  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+}
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+}
+.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.line-solid-blue { width: 22px; height: 0; border-top: 2.5px solid #1a73e8; }
+.line-dashed-green { width: 22px; height: 0; border-top: 2.5px dashed #1e8e3e; }
+.legend-right { display: inline-flex; align-items: center; gap: 12px; }
+.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+.watermark {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+}
+.wm-mark {
+  width: 8px; height: 8px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .phase {
+      background: #ffffff;
+      border: 1.5px solid #dadce0;
+      border-radius: 14px;
+      padding: 13px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .phase.expand { background: #e8f0fe; border-color: #aecbfa; }
+    .phase.deploy { background: #e6f4ea; border-color: #a8dab5; }
+    .phase.contract { background: #fef7e0; border-color: #f9ab00; }
+    .ph-num {
+      font-size: 10.5px; font-weight: 800; color: #5f6368; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .ph-title { font-size: 13.5px; font-weight: 800; color: #202124; margin-top: 3px; }
+    .ph-desc { font-size: 11.2px; line-height: 1.42; color: #3c4043; }
+
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .box-compat {
+      background: #f3e8fd;
+      border: 1.5px solid #c084fc;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .box-worker {
+      background: #e6f4ea;
+      border: 1.5px solid #a8dab5;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .b-title { font-size: 15px; font-weight: 800; color: #202124; margin-top: 7px; margin-bottom: 8px; }
+    .mini {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 11.8px;
+      line-height: 1.46;
+      color: #3c4043;
+    }
+    .mini + .mini { margin-top: 8px; }
+    .mini strong { color: #202124; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Operations &amp; Evolution</div>
+            <div class="title">Zero-Downtime Schema Evolution &amp; Worker Claiming</div>
+          </div>
+          <div class="badge-pill mono">Expand-Contract / Readiness Guard / SKIP LOCKED</div>
+        </div>
+
+        <div class="phases">
+          <div class="phase expand">
+            <div>
+              <div class="ph-num">Step 1</div>
+              <div class="ph-title">Expand</div>
+            </div>
+            <div class="ph-desc">Add nullable columns or new tables via migrator DDL CLI. Keep legacy paths intact.</div>
+          </div>
+          <div class="phase deploy">
+            <div>
+              <div class="ph-num">Step 2</div>
+              <div class="ph-title">Dual-Compat App</div>
+            </div>
+            <div class="ph-desc">Deploy app instances that read/write both old and new schema shapes safely.</div>
+          </div>
+          <div class="phase expand">
+            <div>
+              <div class="ph-num">Step 3</div>
+              <div class="ph-title">Small Backfill</div>
+            </div>
+            <div class="ph-desc">Backfill historical rows in bounded batches to avoid long table locks and bloat.</div>
+          </div>
+          <div class="phase expand">
+            <div>
+              <div class="ph-num">Step 4</div>
+              <div class="ph-title">Validate</div>
+            </div>
+            <div class="ph-desc">Attach NOT VALID constraints and validate without blocking live DML writes.</div>
+          </div>
+          <div class="phase deploy">
+            <div>
+              <div class="ph-num">Step 5</div>
+              <div class="ph-title">Drop Old Code</div>
+            </div>
+            <div class="ph-desc">Deploy app version reading exclusively from the new columns and contracts.</div>
+          </div>
+          <div class="phase contract">
+            <div>
+              <div class="ph-num">Step 6</div>
+              <div class="ph-title">Contract</div>
+            </div>
+            <div class="ph-desc">Drop obsolete columns/tables only after old runtimes are completely drained.</div>
+          </div>
+        </div>
+
+        <div class="lower-grid">
+          <div class="box-compat">
+            <span class="tag tag-purple mono">schema_compatibility</span>
+            <div class="b-title">Runtime Contract Readiness Guard</div>
+            <div class="mini">
+              <strong>Read-Only Check:</strong> Runtime holds DML credentials only (startup Flyway disabled) and reads its supported range from <span class="mono">schema_compatibility</span> via SELECT.
+            </div>
+            <div class="mini">
+              <strong>Fail-Closed 503:</strong> Out-of-range contract version, missing marker, or DB disconnect drops <strong>readiness</strong> to 503 while keeping <strong>liveness</strong> independent of external DB state.
+            </div>
+          </div>
+
+          <div class="box-worker">
+            <span class="tag tag-green mono">FOR UPDATE SKIP LOCKED</span>
+            <div class="b-title">Multi-Worker Job Claim &amp; Lease Token</div>
+            <div class="mini">
+              <strong>Short Claim Tx:</strong> Workers claim pending cleanup jobs with <span class="mono">SKIP LOCKED</span>, write a unique <strong>lease token</strong>, and release the lock before executing work.
+            </div>
+            <div class="mini">
+              <strong>Fenced Completion:</strong> On completion or retry, update state only if the stored lease token still matches so a stalled worker can never overwrite a newer claim.
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch" style="background:#aecbfa;"></span> Additive DDL (Migrator)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> Runtime Rollout</span>
+            <span class="legend-item"><span class="swatch" style="background:#feefc3;border:1px solid #f9ab00;"></span> Final Cleanup</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">guides/backend/000-architecture.md</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

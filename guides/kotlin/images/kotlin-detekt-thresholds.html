@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group { display: flex; flex-direction: column; gap: 3px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1a73e8;
+}
+.title {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
+  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+}
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+}
+.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.legend-right { display: inline-flex; align-items: center; gap: 12px; }
+.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+.watermark {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+}
+.wm-mark {
+  width: 8px; height: 8px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .left-panel {
+      background: #e8f0fe;
+      border: 1.5px solid #aecbfa;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .right-panel {
+      background: #e6f4ea;
+      border: 1.5px solid #a8dab5;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .p-title { font-size: 16px; font-weight: 800; color: #202124; margin-top: 6px; }
+    .p-sub { font-size: 11.8px; color: #5f6368; }
+    .bar-card {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .metric { display: flex; flex-direction: column; gap: 5px; }
+    .m-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #202124; }
+    .m-val { font-size: 11.5px; color: #5f6368; font-weight: 700; }
+    .bar-bg {
+      height: 16px;
+      background: #f1f3f4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .fill-blue { background: #1a73e8; }
+    .fill-purple { background: #7b1fa2; }
+    .fill-green { background: #1e8e3e; }
+    .fill-dark { background: #202124; }
+
+    .guard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .guard-chip {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .g-name { font-size: 11.5px; font-weight: 700; color: #174ea6; margin-bottom: 2px; }
+    .g-desc { font-size: 11px; color: #5f6368; line-height: 1.38; }
+
+    .step-card {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .step-num {
+      display: inline-flex; width: 20px; height: 20px; border-radius: 999px;
+      background: #1e8e3e; color: #ffffff; font-size: 11px; font-weight: 800;
+      align-items: center; justify-content: center; margin-right: 7px;
+    }
+    .step-t { font-size: 13px; font-weight: 800; color: #202124; margin-bottom: 4px; display: flex; align-items: center; }
+    .step-d { font-size: 11.8px; color: #5f6368; line-height: 1.44; }
+    .ratchet-bar {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .r-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 54px;
+      margin-top: 8px;
+    }
+    .r-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .r-blk {
+      width: 100%;
+      border-radius: 6px 6px 2px 2px;
+      background: #ceead6;
+      border: 1px solid #34a853;
+    }
+    .r-lbl { font-size: 10px; font-weight: 700; color: #5f6368; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Kotlin Static Analysis</div>
+            <div class="title">detekt Size Thresholds &amp; Baseline Ratchet</div>
+          </div>
+          <div class="badge-pill mono">Tools Enforce Style / Reviews Focus on Behavior</div>
+        </div>
+
+        <div class="split">
+          <div class="left-panel">
+            <div>
+              <span class="tag tag-blue">Thresholds</span>
+              <div class="p-title">Function &amp; Parameter Limits</div>
+              <div class="p-sub">Counts exclude blank lines &amp; comments; test sources excluded from length limits</div>
+            </div>
+
+            <div class="bar-card">
+              <div class="metric">
+                <div class="m-top"><span class="mono">LongMethod (Mobile)</span><span class="m-val mono">60 lines</span></div>
+                <div class="bar-bg"><div class="bar-fill fill-blue" style="width:50%;">60</div></div>
+              </div>
+              <div class="metric">
+                <div class="m-top"><span class="mono">LongMethod (Backend)</span><span class="m-val mono">90 lines</span></div>
+                <div class="bar-bg"><div class="bar-fill fill-dark" style="width:75%;">90</div></div>
+              </div>
+              <div class="metric">
+                <div class="m-top"><span class="mono">ComposableLongMethod (@Composable)</span><span class="m-val mono">120 lines</span></div>
+                <div class="bar-bg"><div class="bar-fill fill-purple" style="width:100%;">120 (named multi-line args)</div></div>
+              </div>
+              <div class="metric">
+                <div class="m-top"><span class="mono">LongParameterList (Fn / Ctor)</span><span class="m-val mono">8 fn / 8-10 ctor</span></div>
+                <div class="bar-bg"><div class="bar-fill fill-green" style="width:66%;">8 params (Composable exempt)</div></div>
+              </div>
+            </div>
+
+            <div class="guard-grid">
+              <div class="guard-chip">
+                <div class="g-name mono">ForbiddenImport</div>
+                <div class="g-desc">Blocks new Mutex imports outside explicit allowlist</div>
+              </div>
+              <div class="guard-chip">
+                <div class="g-name mono">SuspendRunCatching</div>
+                <div class="g-desc">Prevents swallowing CancellationException in suspend</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="right-panel">
+            <div>
+              <span class="tag tag-green">Rule S-07</span>
+              <div class="p-title">Baseline Ratchet Policy</div>
+              <div class="p-sub">Strict on all new code, shrinking legacy debt over time</div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-t"><span class="step-num">1</span>Freeze Existing Debt Only</div>
+              <div class="step-d">Record pre-existing violations once when enabling a rule or tightening a threshold.</div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-t"><span class="step-num">2</span>Block Any New Violation in PR</div>
+              <div class="step-d">Never regenerate baseline.xml to hide newly introduced violations in a pull request.</div>
+            </div>
+
+            <div class="ratchet-bar">
+              <div class="step-t" style="margin-bottom:2px;"><span class="step-num">3</span>Monotonically Shrink on Refactor</div>
+              <div class="step-d">Delete resolved IDs from baseline.xml as functions are split or cleaned up.</div>
+              <div class="r-bars">
+                <div class="r-col"><div class="r-blk" style="height:44px;background:#fad2cf;border-color:#d93025;"></div><span class="r-lbl mono">Init</span></div>
+                <div class="r-col"><div class="r-blk" style="height:34px;background:#feefc3;border-color:#f9ab00;"></div><span class="r-lbl mono">PR #1</span></div>
+                <div class="r-col"><div class="r-blk" style="height:22px;"></div><span class="r-lbl mono">PR #2</span></div>
+                <div class="r-col"><div class="r-blk" style="height:10px;"></div><span class="r-lbl mono">PR #3</span></div>
+                <div class="r-col"><div class="r-blk" style="height:4px;background:#1e8e3e;"></div><span class="r-lbl mono">0 Debt</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch" style="background:#aecbfa;"></span> detekt Automated Guards</span>
+            <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> Ratchet-Only Baseline (S-07)</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">guides/kotlin/100-static-analysis.md</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

@@ -33,8 +33,9 @@ canon/
 │   └── kotlin/                       # 이펙티브 코루틴 플로우, Kotlin 정적 분석 기준과 다이어그램
 ├── tools/
 │   ├── conventions/                  # 문서 검사(build.py)와 AGENTS.md 동기화(sync_agents.py)
+│   ├── diagrams/                     # 다이어그램 HTML 원본 렌더링(render.py)과 1:1 짝 검사
 │   └── ui-dfs/                       # Compose/SwiftUI 정적 호출 그래프 DFS 리포트 생성기
-├── images/                           # 아키텍처 다이어그램 자산
+├── images/                           # 루트 아키텍처 다이어그램 원본(.html)과 렌더링 이미지(.png)
 ├── routing.json                      # L1 기본 조건부 라우팅 인덱스
 ├── AGENTS.md                         # Canon 자체 작업 지침
 ├── README.md
@@ -58,6 +59,7 @@ canon/
 | [guides/kotlin/000-effective-coroutines-flow.md](guides/kotlin/000-effective-coroutines-flow.md) | 코루틴과 Flow의 수명, 취소, 오류 전파, 동시성 규범 (`L2`) |
 | [guides/kotlin/100-static-analysis.md](guides/kotlin/100-static-analysis.md) | Kotlin 함수 길이, 매개변수, 식 본문 반환 타입과 detekt 기준 (`L2`) |
 | [tools/conventions/](tools/conventions/) | 규칙 검증, 단일 HTML 빌드, `AGENTS.md` 자동 동기화 스크립트 |
+| [tools/diagrams/README.md](tools/diagrams/README.md) | 다이어그램 HTML 원본 렌더링과 HTML/PNG 1:1 짝 검사 도구 |
 | [tools/ui-dfs/README.md](tools/ui-dfs/README.md) | Compose와 SwiftUI 호출 그래프 정적 분석과 인터랙티브 DFS HTML 리포트 생성기 |
 
 ## 프로젝트에 적용하는 방법
@@ -94,14 +96,16 @@ python3 canon/tools/ui-dfs/inspect-ui-dfs.py \
 - **문서 형식과 표기 규칙 통과**<br>`build.py --check`가 모든 `principles/`, `conventions/`, `guides/`, `README.md` 문서에서 엠대시, 가운뎃점, `<mark>` 금지(`W-04`, `W-07`)와 표 칸 단문 규칙(`W-05`)을 검사합니다.
 - **링크와 라우팅 정합성 통과**<br>`conventions/README.md`에 빠진 문서가 없고, 모든 내부 상대 링크가 실제 파일을 가리키며, `routing.json`의 원칙 ID와 경로와 범위 스키마가 유효해야 합니다.
 - **생성 구간 동기화 일치**<br>`sync_agents.py --self --check`를 실행했을 때 `AGENTS.md`의 `principles`와 `conventions` 생성 구간에 차이가 없어야 합니다.
-- **도구 단위 테스트 통과**<br>`tools/conventions`와 `tools/ui-dfs`의 모든 단위 테스트가 통과해야 합니다.
+- **다이어그램 원본 짝과 도구 단위 테스트 통과**<br>`tools/diagrams/render.py --check-pairs`로 모든 다이어그램 PNG와 원본 HTML의 1:1 대응을 확인하고, `tools/conventions`, `tools/diagrams`, `tools/ui-dfs`의 모든 단위 테스트가 통과해야 합니다.
 
 제품 고유 명칭, 내부 URL, 작업 보드 ID, 개별 서비스의 도메인 용어가 섞이지 않았는지와 내용의 타당성은 사람이 PR 리뷰에서 확인합니다. PR을 올리기 전에 로컬에서 아래 명령으로 같은 검사를 미리 실행할 수 있습니다.
 
 ```sh
 python3 tools/conventions/build.py --check
 python3 tools/conventions/sync_agents.py --self --check
+python3 tools/diagrams/render.py --check-pairs
 python3 -m unittest discover -s tools/conventions -v
+python3 -m unittest discover -s tools/diagrams -v
 python3 -m unittest discover -s tools/ui-dfs -v
 ```
 
