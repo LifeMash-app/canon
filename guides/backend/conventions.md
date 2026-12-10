@@ -11,7 +11,7 @@
 - **인터페이스는 대체할 구현이나 경계가 있을 때만 둠**<br>외부 경계, 실제로 바꿔 끼우는 구현, 기능 사이 계약에 필요할 때 두고, 모든 Service에 같은 모양의 ServiceImpl을 만들지 않습니다.
 - **DTO는 불변 `data class`로 만들고 변경 가능한 영속 모델은 밖으로 내보내지 않음**<br>의존성은 생성자로 주입하고 필드 주입이나 전역 service locator를 쓰지 않습니다.
 - **nullable은 값이 실제로 없을 수 있을 때만 씀**<br>입력 문제를 `!!`나 넓은 `catch`로 숨기지 않고, 의미 있는 값 객체는 불변 조건과 함께 도입합니다.
-- **이름과 포맷은 공통 컨벤션을 따름**<br>이름 표기와 금지 이름은 [N-01, N-07](../../conventions/rules/naming.md), 포맷과 정적 검사는 [S-01, S-04, S-05, S-08, S-09](../../conventions/rules/static-analysis.md)를 따릅니다.
+- **이름과 포맷은 공통 컨벤션과 Kotlin 정적 분석 기준을 따름**<br>이름 표기와 금지 이름은 [N-01, N-07](../../conventions/rules/naming.md), 공통 포맷 규칙은 [S-01, S-02, S-07](../../conventions/rules/static-analysis.md), Kotlin detekt 기준값과 반환 타입 규칙은 [Kotlin 정적 분석 기준](../kotlin/static-analysis.md)을 따릅니다.
 
 ## 2. HTTP와 오류
 

@@ -24,13 +24,13 @@ canon/
 ├── principles/
 │   └── README.md                     # L0 상시 설계 공리 (P-01~P-06)
 ├── conventions/
-│   ├── README.md                     # 규칙 ID 체계 (N, T, W, S, V)와 인덱스
-│   ├── rules/                        # 이름, 테스트, 문체, 정적 검사, 버전 규칙과 용어 템플릿
-│   └── guides/                       # 용어 등록, 규칙 변경, 긴 함수 나누기, 릴리스 절차
-├── guides/
+│   ├── README.md                     # 언어 무관 공통 규칙 ID 체계 (N, T, W, S, V)와 인덱스
+│   ├── rules/                        # 이름, 테스트, 문체, 공통 정적 검사, 버전 규칙과 용어 템플릿
+│   └── guides/                       # 용어 등록, 규칙 변경, 릴리스 절차
+├── guides/                           # 스택별 확장 가이드 (새 언어와 플랫폼 추가 시 이 아래에 확장)
 │   ├── backend/                      # 모듈러 모놀리스 아키텍처, 실행 경계, Spring+PostgreSQL 컨벤션
 │   ├── mobile/                       # 선언적 상태 흐름, Compose/SwiftUI 리팩터링, 출시 안전 체크리스트
-│   └── kotlin/                       # 이펙티브 코루틴 플로우와 다이어그램
+│   └── kotlin/                       # 이펙티브 코루틴 플로우, Kotlin 정적 분석 기준과 다이어그램
 ├── tools/
 │   ├── conventions/                  # 문서 검사(build.py)와 AGENTS.md 동기화(sync_agents.py)
 │   └── ui-dfs/                       # Compose/SwiftUI 정적 호출 그래프 DFS 리포트 생성기
@@ -56,6 +56,7 @@ canon/
 | [guides/mobile/swiftui-refactoring.md](guides/mobile/swiftui-refactoring.md) | iOS SwiftUI DFS 리팩터링 진행 지침 (`L2`) |
 | [guides/mobile/release-safety-checklist.md](guides/mobile/release-safety-checklist.md) | 모바일 출시 안전 핵심 체크리스트 (`L2`) |
 | [guides/kotlin/effective-coroutines-flow.md](guides/kotlin/effective-coroutines-flow.md) | 코루틴과 Flow의 수명, 취소, 오류 전파, 동시성 규범 (`L2`) |
+| [guides/kotlin/static-analysis.md](guides/kotlin/static-analysis.md) | Kotlin 함수 길이, 매개변수, 식 본문 반환 타입과 detekt 기준 (`L2`) |
 | [tools/conventions/](tools/conventions/) | 규칙 검증, 단일 HTML 빌드, `AGENTS.md` 자동 동기화 스크립트 |
 | [tools/ui-dfs/README.md](tools/ui-dfs/README.md) | Compose와 SwiftUI 호출 그래프 정적 분석과 인터랙티브 DFS HTML 리포트 생성기 |
 

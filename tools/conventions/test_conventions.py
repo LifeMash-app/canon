@@ -23,10 +23,10 @@ class CanonValidationTest(unittest.TestCase):
 
         # 검증: 핵심 계층 문서가 모두 읽히고 비어 있지 않다
         self.assertGreaterEqual(len(principles), 6)
-        self.assertGreaterEqual(len(documents), 11)
-        self.assertGreaterEqual(len(rules), 40)
-        self.assertGreaterEqual(len(guides), 8)
-        self.assertGreaterEqual(len(routes), 3)
+        self.assertGreaterEqual(len(documents), 10)
+        self.assertGreaterEqual(len(rules), 34)
+        self.assertGreaterEqual(len(guides), 9)
+        self.assertGreaterEqual(len(routes), 4)
 
     def test_표기_검사는_엠대시와_가운뎃점과_형광펜과_복문_표칸을_잡아낸다(self) -> None:
         # 준비: 위반 사례별 문서

@@ -44,3 +44,13 @@
 **함수에 방문한 기록과 현재 코드 검증을 마친 기록을 구분합니다.** 전용 체크리스트와 마지막 수정의 영향을 받은 호출부 및 하위 경로의 재점검을 마치면 그 경로를 완료로 표시합니다.
 
 실제 호출 관계에서 확인한 대상 진입점마다 초기 상태, 화면 구성, 사용자 동작에 따른 상태 갱신, 복귀 동작을 검증합니다. 여러 경로가 공통 UI를 사용하도록 구성했다면 각 진입점에서 의도한 공통 UI가 표시되는지 기기나 UI 테스트에서 확인합니다([P-05](../../principles/README.md)).
+
+## 4. 길이 기준을 넘는 컴포저블 분리
+
+**길이 기준([Kotlin 정적 분석 기준](../kotlin/static-analysis.md))을 넘는 컴포저블을 나눌 때는 상태와 부수 효과를 원래 함수에 둔 채 화면 부분이나 하는 일 단위로 분리합니다.**
+
+1. 나눌 함수의 `remember`, `rememberSaveable`, `LaunchedEffect`, `DisposableEffect` 키와 위치, Flow 연산 순서, 예외 처리를 먼저 표시합니다.
+2. 상태와 부수 효과는 원래 함수에 두고, 분리한 하위 컴포저블에는 값과 콜백만 넘깁니다.
+3. 새 컴포저블은 `modifier: Modifier = Modifier`를 첫 번째 선택 인자로 받아 최상위 노드에 한 번 적용하고, 호출 인자는 이름 있는 인자로 줄마다 씁니다([Compose Modifier 사용과 레이아웃 책임](compose-modifiers.md)).
+4. detekt baseline에 있던 함수면 baseline 파일에서 해당 `<ID>` 줄을 지우고, ViewModel을 하위 컴포저블에 넘기지 않았는지(`ViewModelInjection`) 확인합니다.
+5. `./gradlew detekt`, 단위 테스트, 디버그 빌드로 `LongMethod`와 `ComposableLongMethod` 위반이 없는지 검증한 뒤 기기에서 화면 동작이 동일한지 확인합니다.

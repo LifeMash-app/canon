@@ -40,7 +40,7 @@ ID는 `<접두어>-<두 자리 번호>`이고 문서 안에서 가장 큰 번호
 | `backend`, `mobile`, `web` | 그 플랫폼이나 저장소 |
 | `라이브러리` | 다른 저장소가 버전을 지정해 소비하는 패키지 |
 
-**검사** 열에는 규칙을 어겼을 때 실패하는 도구(`detekt`, `ktlint`, `SwiftLint`)를 적고, 도구가 없으면 `리뷰`라고 적어 PR 리뷰에서 확인합니다.
+**검사** 열에는 규칙을 어겼을 때 실패하는 도구 분류(`formatter`, `linter`)를 적고, 도구가 없으면 `리뷰`라고 적어 PR 리뷰에서 확인합니다.
 
 ## 규칙
 
@@ -50,7 +50,7 @@ ID는 `<접두어>-<두 자리 번호>`이고 문서 안에서 가장 큰 번호
 | [코드 용어 사전 템플릿](rules/terms.template.md) | 프로젝트별 도메인 용어와 금지어를 기록하는 표 양식 |
 | [테스트 작성](rules/testing.md) | 한글 문장 테스트 이름, 준비와 실행과 검증 구조 |
 | [문서 문체](rules/writing.md) | 저장소 문서, PR, 이슈, 주석 작성 규칙 |
-| [포맷과 정적 검사](rules/static-analysis.md) | EditorConfig, detekt 기준값, 함수 길이, 반환 타입, baseline |
+| [포맷과 정적 검사](rules/static-analysis.md) | formatter 위임, 예외 주석, baseline 관리 공통 규칙 |
 | [버전과 변경 기록](rules/versioning.md) | 시맨틱 버전, 태그, Keep a Changelog |
 
 ## 절차
@@ -59,5 +59,4 @@ ID는 `<접두어>-<두 자리 번호>`이고 문서 안에서 가장 큰 번호
 | --- | --- |
 | [용어 등록하기](guides/add-term.md) | 새 도메인 개념을 코드 용어 사전에 등록하고 이름을 바꾸는 순서 |
 | [규칙 바꾸기](guides/change-convention.md) | 규칙을 고친 뒤 HTML과 각 저장소 `AGENTS.md`를 동기화하는 순서 |
-| [긴 함수 나누기](guides/split-long-function.md) | 길이 기준을 넘는 함수와 컴포저블을 안전하게 나누는 순서 |
 | [라이브러리 릴리스하기](guides/release-library.md) | 변경 기록을 닫고 시맨틱 버전 태그를 게시하는 순서 |

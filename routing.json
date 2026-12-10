@@ -39,6 +39,24 @@
           "title": "백엔드 개발 컨벤션",
           "path": "guides/backend/conventions.md",
           "scopes": ["backend"]
+        },
+        {
+          "title": "Kotlin 정적 분석 기준",
+          "path": "guides/kotlin/static-analysis.md",
+          "scopes": ["backend"]
+        }
+      ]
+    },
+    {
+      "id": "kotlin-static-analysis",
+      "when": "Kotlin 함수 길이, 반환 타입, detekt 설정을 점검하거나 정적 검사 위반을 고칠 때",
+      "scopes": ["backend", "mobile", "kotlin"],
+      "principles": ["P-04", "P-05"],
+      "docs": [
+        {
+          "title": "Kotlin 정적 분석 기준",
+          "path": "guides/kotlin/static-analysis.md",
+          "scopes": ["backend", "mobile", "kotlin"]
         }
       ]
     },
