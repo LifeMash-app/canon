@@ -22,7 +22,7 @@
 스레드나 콜백에서는 작업을 띄운 쪽이 종료와 정리를 직접 챙겨야 하지만, 코루틴은 `Job` 계층으로 부모와 자식의 수명을 묶어 구조적 동시성을 보장합니다.
 
 - **하위 작업은 부모 스코프 안에서 실행해 부모와 함께 끝나게 함**<br>부모는 자식이 모두 끝나야 종료되고, 부모를 취소하면 자식도 취소되며, 자식이 실패하면 부모로 전파됩니다. `coroutineScope` 블록이 반환한 시점에는 그 안의 하위 작업이 모두 끝난 상태가 보장됩니다.
-- **`CoroutineScope`를 생성자로 주입받아 `init`이나 일반 메서드에서 `launch`를 띄우지 않음**<br>객체를 생성한 것만으로 백그라운드 코루틴이 시작되면 호출자가 실행 시작과 취소, 완료 시점을 제어할 수 없고, 실패를 돌려줄 경로가 없어 예외를 삼키게 됩니다. 장기 실행 객체는 `suspend fun run()`을 노출해 상위 조립 경계 한곳에서 수명을 열고 닫게 합니다.
+- **`CoroutineScope`를 생성자로 주입받아 `init`이나 일반 메서드에서 `launch`를 띄우지 않음**<br>객체를 생성한 것만으로 백그라운드 코루틴이 시작되면 호출자가 실행 시작과 취소, 완료 시점을 제어할 수 없고, 실패를 돌려줄 경로가 없어 예외를 삼키게 됩니다. 장기 실행 작업도 스코프를 품은 실행기 객체와 `run()` 메서드 대신 입력 `Flow`를 받아 결과 상태 `Flow`를 돌려주는 선언 함수로 만들고, 상위 조립 경계 한곳의 수집(`collect` 또는 `stateIn`)이 곧 시작과 정리가 되게 합니다. 옵션이 많아지는 공개 API라면 설정 블록으로 불변 값을 확정한 뒤 콜드 `Flow`를 돌려주는 형태([항목 14](#항목-14-선언과-실행을-나눕니다))로 확장합니다.
 
 ```kotlin
 // 피해야 하는 형태
@@ -38,21 +38,31 @@ class PushRuntime(private val scope: CoroutineScope) {
 ```
 
 ```kotlin
-// 권장하는 형태: 수명은 호출자가 정하고, 런타임은 suspend fun run()으로 흐름만 선언함
-class PushRuntime(private val sessions: Flow<SessionState>) {
-    private val refreshTriggers = MutableStateFlow(0L)
-
-    suspend fun run() {
-        sessions.collectLatest { session ->
-            if (session !is SessionState.Authenticated) return@collectLatest
-            refreshTriggers.collect { syncRegistration(session) }
+// 권장하는 형태: 함수는 스코프를 받지 않고 콜드 Flow로 흐름만 선언함
+fun observePushSync(
+    sessions: Flow<SessionState>,
+    refreshes: Flow<Unit>,
+    register: suspend (SessionState.Authenticated) -> Unit,
+): Flow<PushSyncState> {
+    return sessions.flatMapLatest { session ->
+        if (session !is SessionState.Authenticated) {
+            flowOf(PushSyncState.SignedOut)
+        } else {
+            refreshes.onStart { emit(Unit) }.transformLatest {
+                emit(PushSyncState.Syncing)
+                register(session)
+                emit(PushSyncState.Synced)
+            }
         }
     }
-
-    fun refresh() {
-        refreshTriggers.update { serial -> serial + 1L }
-    }
 }
+
+// 앱 조립 경계 한곳: 여기서 수집을 시작할 때 실행되고, appScope가 취소되면 함께 정리됨
+val pushSyncState: StateFlow<PushSyncState> = observePushSync(
+    sessions = sessionRepository.sessions,
+    refreshes = refreshTriggers,
+    register = pushApi::register,
+).stateIn(appScope, SharingStarted.Eagerly, PushSyncState.SignedOut)
 ```
 
 - **`Job`을 필드에 보관해 `cancel()`이나 `cancelAndJoin()`을 직접 호출하지 않음**<br>예외로 함수를 빠져나가는 경로에서 취소가 누락되기 쉽고, 호출부마다 취소 시점이 달라져 같은 작업이 어떤 경로에서는 남고 어떤 경로에서는 사라집니다.
@@ -160,11 +170,11 @@ val average: Flow<Double> = samples
 | 겹치는 요청의 의도 | 권장 수단 | 적용 예 |
 | --- | --- | --- |
 | 이전 작업을 취소하고 최신 상태로 전환 | `flatMapLatest`, `collectLatest` | 계정 전환, 세션 종료, 검색어 변경 |
-| 도착 순서대로 빠짐없이 직렬 실행 | `Channel`, 단일 `run()` 루프 | 알림 예약과 해제, 여러 외부 이벤트 처리 |
+| 도착 순서대로 빠짐없이 직렬 실행 | `Channel.receiveAsFlow()`, 단일 `collect` 루프 | 알림 예약과 해제, 여러 외부 이벤트 처리 |
 | 진행 중인 같은 작업의 결과로 합류 | 단일 실행 합류(`SingleFlight`, `CompletableDeferred`, 완료 상태 대기) | 동시 폐기 드레인, 공유 새로고침, 동시 토큰 갱신 |
 | 스코프 없는 변경 명령의 상호 배제 | `Mutex` (좁은 허용 경계) | 취소 불가 멱등성 쓰기 명령 |
 
-- **스코프 없는 단일 실행 합류는 내부 `SupervisorJob`을 숨기지 않고 리더 코루틴에서 직접 실행함**<br>최초 호출자(리더)가 취소되면 `finally` 정리가 끝난 뒤 남은 대기자가 새 리더로 겹침 없이 이어받습니다. 리더가 취소돼도 진행 중인 단일 네트워크 요청을 반드시 유지해야 한다면, 숨은 루트 스코프 대신 상위 수명 경계(`suspend fun run()`이나 세션 소유자)를 명시적으로 둡니다.
+- **스코프 없는 단일 실행 합류는 내부 `SupervisorJob`을 숨기지 않고 리더 코루틴에서 직접 실행함**<br>최초 호출자(리더)가 취소되면 `finally` 정리가 끝난 뒤 남은 대기자가 새 리더로 겹침 없이 이어받습니다. 리더가 취소돼도 진행 중인 단일 네트워크 요청을 반드시 유지해야 한다면, 숨은 루트 스코프 대신 상위 수명 경계(앱 조립 스코프나 세션 소유 Flow)를 명시적으로 둡니다.
 - **`Mutex`가 정당한 좁은 경계에는 억지 액터나 커스텀 락을 도입하지 않음**<br>스코프를 소유하지 않는 순수 `suspend` 저장소에서 취소하면 안 되는 멱등성 쓰기 명령을 직렬화해야 할 때는 `Mutex`가 가장 단순합니다. 여기에 백그라운드 `CoroutineScope`와 `Channel`을 억지로 넣거나 `CompletableDeferred`로 락을 재구현하면 수명 복잡도와 가독성 부담만 커집니다. 대신 정적 분석 규칙으로 신규 `Mutex` 도입을 기본 차단하고, 이 경계에 해당하는 파일만 명시적으로 허용합니다.
 - **구독 시작 순서가 중요하면 `merge`에 기대지 않고 전용 연산자를 만들어 테스트로 고정함**<br>`merge`는 업스트림 구독 완료 순서를 보장하지 않습니다.
 
@@ -304,7 +314,40 @@ viewModelScope.launch {
 
 호출부가 `init`, `configure`, `start`를 정해진 순서대로 불러야 하는 API는 순서를 어겼을 때 런타임에야 실패하고, 실행 중 재설정을 막기 위한 상태 검사가 늘어납니다.
 
-- **설정은 빌더나 DSL로 받아 `build()`에서 불변 값으로 확정하고, 확정된 값으로 Flow를 만듦**<br>기본값과 검증이 `build()` 한곳에 모이고, 실행 중 설정이 바뀌지 않습니다.
+- **설정은 옵션 객체로 받아 `build()`에서 불변 값으로 확정하고, 진입 함수는 콜드 `Flow`만 돌려줌**<br>호출부가 람다 안에서 설정을 채우면 진입 함수가 `apply`로 람다를 적용한 뒤 `build()`에서 필수값 검증과 기본값 채우기를 한 번에 끝내 불변 설정 객체를 만듭니다. 그 설정으로 만든 콜드 `Flow`를 반환하면 `collect`를 부르는 시점이 곧 시작이고, 수집 종료나 취소가 곧 하위 자원의 정리 완료가 됩니다.
+
+```kotlin
+// 1) 호출자가 람다 안에서 값을 채우는 가변 옵션 객체
+class SyncOptions internal constructor() {
+    lateinit var accountId: String
+    var maxAttempts: Int = 3
+
+    // 필수값 검증과 기본값 확정을 한곳에서 끝내고 불변 설정을 반환함
+    internal fun build(): SyncConfig {
+        check(::accountId.isInitialized) { "accountId가 필요합니다" }
+        return SyncConfig(accountId = accountId, maxAttempts = maxAttempts)
+    }
+}
+
+// 2) 실행 중 바뀌지 않는 불변 설정
+internal data class SyncConfig(
+    val accountId: String,
+    val maxAttempts: Int,
+)
+
+// 3) 진입 함수: 설정만 확정하고 콜드 Flow를 돌려주므로 호출 시점에는 아무 작업도 시작하지 않음
+fun syncSession(configure: SyncOptions.() -> Unit): Flow<SyncState> {
+    val config = SyncOptions().apply(configure).build()
+    return openSyncFlow(config).flowOn(Dispatchers.Default)
+}
+
+// 4) 실행 지점: 수집이 곧 시작이고, 취소나 세션 전환이 곧 자원 정리
+val states: Flow<SyncState> = syncSession {
+    accountId = currentAccountId
+    maxAttempts = 5
+}
+states.collect { state -> render(state) }
+```
 - **모드 분기는 최상위에서 한 번만 나누고 하위 단계는 같은 연산자를 공유함**<br>단계마다 같은 조건 분기를 반복하면 모드가 추가될 때 일부 분기를 놓치기 쉽습니다.
 
 ### 항목 15. 디스패처는 경계에서 한 번 정합니다
@@ -337,7 +380,7 @@ fun <T> Flow<T>.firstChunk(size: Int): Flow<List<T>> {
 
 | 장 | 핵심 원칙 |
 | --- | --- |
-| 수명 | 상위 조립 경계가 `run()`과 콜드 Flow의 수명을 정하고 `CoroutineScope` 주입과 `Job` 수동 관리를 피함 |
+| 수명 | 선언 함수가 콜드 Flow를 돌려주고 상위 조립 경계의 수집이 수명을 정하며, `CoroutineScope` 주입과 `Job` 수동 관리를 피함 |
 | 상태와 끝나는 조건 | 종료 연산자가 끝을, `fold`와 `scan`이 누적 상태를, `collectLatest`와 단일 실행 합류가 동시성 의도를 맡음 |
 | 예외와 취소 | 예외는 경계에서 상태로 바꾸고 취소는 전파하며 `ensureActive`는 경계에만 씀 |
 | 핫과 콜드 | 상태와 사건을 타입으로 나누고 핫 전환은 소유 경계에서 한 번만 함 |
