@@ -10,7 +10,11 @@
 - **`Unit`을 반환하는 함수는 블록 본문(`{ }`)으로 씀**<br>값을 반환하는 식 본문 함수와 구분하고, 블록 본문 함수에는 `: Unit`을 적지 않습니다(`ExpressionBodyUnit`, `OptionalUnit`). 테스트의 `= runTest { }`도 `{ runTest { } }` 블록 본문으로 씁니다.
 - **신규 `Mutex` 도입과 `suspend` 문맥 `runCatching`을 정적 검사로 차단함**<br>예외가 정당한 좁은 경계만 명시적으로 허용합니다([이펙티브 코루틴 플로우](effective-coroutines-flow.md#항목-7-동시-입력은-하나의-이벤트-흐름으로-합치고-mutex-대신-동시성-의도를-구조로-표현합니다)).
 
+![Kotlin Return-Type Signature Matrix](images/kotlin-return-type-matrix.png)
+
 ## 권장 detekt 기준값
+
+![detekt Size Thresholds and Baseline Ratchet](images/kotlin-detekt-thresholds.png)
 
 | 항목 | backend | mobile |
 | --- | --- | --- |

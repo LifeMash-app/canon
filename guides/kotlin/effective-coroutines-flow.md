@@ -155,6 +155,8 @@ val average: Flow<Double> = samples
 - **네트워크 I/O나 계정 전환 경로를 `Mutex`로 감싸지 않음**<br>`Mutex`는 대기열을 직렬화할 뿐 이전 작업을 취소하지 못해, 계정이 바뀌어도 낡은 등록 요청이 끝까지 실행된 뒤 사후 검사로 되돌리는 코드가 생깁니다. 동시 새로고침이나 토큰 갱신에 `Mutex`를 쓰면 진행 중인 요청에 합류하지 못하고 2차 중복 요청을 줄 세우게 됩니다.
 - **동시 요청이 겹칠 때 필요한 동작을 아래 네 가지 의도로 구분해 구현 수단을 고름**
 
+![4 Concurrency Intents: Structure Over Mutex](images/coroutines-concurrency-intents.png)
+
 | 겹치는 요청의 의도 | 권장 수단 | 적용 예 |
 | --- | --- | --- |
 | 이전 작업을 취소하고 최신 상태로 전환 | `flatMapLatest`, `collectLatest` | 계정 전환, 세션 종료, 검색어 변경 |
@@ -264,6 +266,8 @@ viewModelScope.launch {
 ## 4장. 핫과 콜드, 상태와 사건
 
 로그인 상태나 연결 상태처럼 수집자가 없어도 유지되는 값은 핫 스트림으로 다룹니다. 내보내는 정보의 성격에 맞는 타입을 고르고, 콜드를 핫으로 바꾸는 지점을 하나로 제한합니다.
+
+![Cold-to-Hot Boundary and State vs Event Streams](images/coroutines-hot-cold-boundary.png)
 
 ### 항목 11. 상태는 `StateFlow`, 사건은 채널이나 `SharedFlow`로 냅니다
 
