@@ -12,7 +12,36 @@
 | L1 | 조건부 라우팅 표 | 작업 조건이 정해졌을 때 필요한 문서만 고름 | [문서 라우팅 인덱스](routing.json) |
 | L2 | 활성 규범과 가이드 | 라우팅 조건에 맞을 때 전체를 읽음 | `conventions/`, `guides/`와 각 프로젝트 `docs/` |
 
-## 저장소 구성
+## 저장소 구조
+
+Canon은 범용 규범 문서와 설정 주입형 CLI 도구를 한 저장소에서 관리합니다. 루트의 `routing.json`이 작업 조건과 가이드 매핑을 선언하고, 각 디렉터리가 역할별 원본을 소유합니다.
+
+```text
+canon/
+├── .github/
+│   └── workflows/
+│       └── validate.yml              # PR과 main 푸시 시 문서, 링크, 동기화, 테스트 자동 검증
+├── principles/
+│   └── README.md                     # L0 상시 설계 공리 (P-01~P-06)
+├── conventions/
+│   ├── README.md                     # 규칙 ID 체계 (N, T, W, S, V)와 인덱스
+│   ├── rules/                        # 이름, 테스트, 문체, 정적 검사, 버전 규칙과 용어 템플릿
+│   └── guides/                       # 용어 등록, 규칙 변경, 긴 함수 나누기, 릴리스 절차
+├── guides/
+│   ├── backend/                      # 모듈러 모놀리스 아키텍처, 실행 경계, Spring+PostgreSQL 컨벤션
+│   ├── mobile/                       # 선언적 상태 흐름, Compose/SwiftUI 리팩터링, 출시 안전 체크리스트
+│   └── kotlin/                       # 이펙티브 코루틴 플로우와 다이어그램
+├── tools/
+│   ├── conventions/                  # 문서 검사(build.py)와 AGENTS.md 동기화(sync_agents.py)
+│   └── ui-dfs/                       # Compose/SwiftUI 정적 호출 그래프 DFS 리포트 생성기
+├── images/                           # 아키텍처 다이어그램 자산
+├── routing.json                      # L1 기본 조건부 라우팅 인덱스
+├── AGENTS.md                         # Canon 자체 작업 지침
+├── README.md
+└── LICENSE
+```
+
+## 문서와 도구 목록
 
 | 경로 | 다루는 것 |
 | --- | --- |
@@ -56,3 +85,27 @@ python3 canon/tools/ui-dfs/inspect-ui-dfs.py \
   --config path/to/ui-dfs.json \
   --output build/ui-dfs.html
 ```
+
+## 자동 검증과 PR 기준
+
+[Validate Canon](.github/workflows/validate.yml) 워크플로는 모든 PR과 `main` 푸시에서 아래 네 가지 조건이 모두 참일 때만 통과합니다.
+
+- **문서 형식과 표기 규칙 통과**<br>`build.py --check`가 모든 `principles/`, `conventions/`, `guides/`, `README.md` 문서에서 엠대시, 가운뎃점, `<mark>` 금지(`W-04`, `W-07`)와 표 칸 단문 규칙(`W-05`)을 검사합니다.
+- **링크와 라우팅 정합성 통과**<br>`conventions/README.md`에 빠진 문서가 없고, 모든 내부 상대 링크가 실제 파일을 가리키며, `routing.json`의 원칙 ID와 경로와 범위 스키마가 유효해야 합니다.
+- **생성 구간 동기화 일치**<br>`sync_agents.py --self --check`를 실행했을 때 `AGENTS.md`의 `principles`와 `conventions` 생성 구간에 차이가 없어야 합니다.
+- **도구 단위 테스트 통과**<br>`tools/conventions`와 `tools/ui-dfs`의 모든 단위 테스트가 통과해야 합니다.
+
+제품 고유 명칭, 내부 URL, 작업 보드 ID, 개별 서비스의 도메인 용어가 섞이지 않았는지와 내용의 타당성은 사람이 PR 리뷰에서 확인합니다. PR을 올리기 전에 로컬에서 아래 명령으로 같은 검사를 미리 실행할 수 있습니다.
+
+```sh
+python3 tools/conventions/build.py --check
+python3 tools/conventions/sync_agents.py --self --check
+python3 -m unittest discover -s tools/conventions -v
+python3 -m unittest discover -s tools/ui-dfs -v
+```
+
+변경한 내용을 수정 없이 파일에 반영하지 않고 차이만 확인하려면 `--check` 플래그를 유지합니다.
+
+## 라이선스
+
+[MIT](LICENSE)

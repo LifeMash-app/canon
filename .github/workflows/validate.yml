@@ -1,0 +1,23 @@
+name: Validate Canon
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check docs, links, and routing schema
+        run: python3 tools/conventions/build.py --check
+      - name: Check AGENTS.md sync
+        run: python3 tools/conventions/sync_agents.py --self --check
+      - name: Run conventions tool tests
+        run: python3 -m unittest discover -s tools/conventions -v
+      - name: Run UI DFS tool tests
+        run: python3 -m unittest discover -s tools/ui-dfs -v
