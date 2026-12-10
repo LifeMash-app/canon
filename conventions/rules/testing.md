@@ -43,7 +43,7 @@ fun `다른 회원의 일정을 수정하면 404를 반환한다`() {
     // 실행: 회원 B가 그 일정을 수정한다
     val response = updateEvent(eventOfA.id, token = tokenOfB)
 
-    // 검증: 존재를 드러내지 않고 404로 응답한다
+    // 검증: 존재 여부를 알리지 않고 404로 응답한다
     assertEquals(HttpStatus.NOT_FOUND, response.status)
 }
 ```
