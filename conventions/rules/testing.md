@@ -54,4 +54,4 @@ fun `다른 회원의 일정을 수정하면 404를 반환한다`() {
 
 ## 관련 문서
 
-- [백엔드 개발 컨벤션](../../guides/backend/conventions.md)
+- [백엔드 개발 컨벤션](../../guides/backend/100-conventions.md)

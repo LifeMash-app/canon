@@ -9,17 +9,17 @@
       "docs": [
         {
           "title": "백엔드 아키텍처와 실행 경계",
-          "path": "guides/backend/architecture.md",
+          "path": "guides/backend/000-architecture.md",
           "scopes": ["backend"]
         },
         {
           "title": "모바일 선언적 상태 흐름과 실행 경계",
-          "path": "guides/mobile/state-and-effects.md",
+          "path": "guides/mobile/000-state-and-effects.md",
           "scopes": ["mobile"]
         },
         {
           "title": "이펙티브 코루틴 플로우",
-          "path": "guides/kotlin/effective-coroutines-flow.md",
+          "path": "guides/kotlin/000-effective-coroutines-flow.md",
           "scopes": ["backend", "mobile", "kotlin"]
         }
       ]
@@ -32,17 +32,17 @@
       "docs": [
         {
           "title": "백엔드 아키텍처와 실행 경계",
-          "path": "guides/backend/architecture.md",
+          "path": "guides/backend/000-architecture.md",
           "scopes": ["backend"]
         },
         {
           "title": "백엔드 개발 컨벤션",
-          "path": "guides/backend/conventions.md",
+          "path": "guides/backend/100-conventions.md",
           "scopes": ["backend"]
         },
         {
           "title": "Kotlin 정적 분석 기준",
-          "path": "guides/kotlin/static-analysis.md",
+          "path": "guides/kotlin/100-static-analysis.md",
           "scopes": ["backend"]
         }
       ]
@@ -55,7 +55,7 @@
       "docs": [
         {
           "title": "Kotlin 정적 분석 기준",
-          "path": "guides/kotlin/static-analysis.md",
+          "path": "guides/kotlin/100-static-analysis.md",
           "scopes": ["backend", "mobile", "kotlin"]
         }
       ]
@@ -68,22 +68,22 @@
       "docs": [
         {
           "title": "Compose Modifier 사용과 레이아웃 책임",
-          "path": "guides/mobile/compose-modifiers.md",
+          "path": "guides/mobile/100-compose-modifiers.md",
           "scopes": ["mobile"]
         },
         {
           "title": "Android Compose 리팩터링 진행 지침",
-          "path": "guides/mobile/compose-refactoring.md",
+          "path": "guides/mobile/110-compose-refactoring.md",
           "scopes": ["mobile"]
         },
         {
           "title": "iOS SwiftUI 리팩터링 진행 지침",
-          "path": "guides/mobile/swiftui-refactoring.md",
+          "path": "guides/mobile/120-swiftui-refactoring.md",
           "scopes": ["mobile"]
         },
         {
           "title": "모바일 출시 안전 체크리스트",
-          "path": "guides/mobile/release-safety-checklist.md",
+          "path": "guides/mobile/200-release-safety-checklist.md",
           "scopes": ["mobile"]
         }
       ]

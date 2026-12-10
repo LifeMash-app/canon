@@ -1,6 +1,6 @@
 # UI DFS 분석 도구
 
-**Compose와 SwiftUI 소스의 호출 그래프를 정적 분석해, 리팩터링 점검 순서(DFS 진입과 복귀, 공유 노드, 순환, 미해결 호출)를 인터랙티브 HTML 한 장으로 내보냅니다.** [Android Compose 리팩터링 진행 지침](../../guides/mobile/compose-refactoring.md)과 [iOS SwiftUI 리팩터링 진행 지침](../../guides/mobile/swiftui-refactoring.md)과 함께 사용합니다.
+**Compose와 SwiftUI 소스의 호출 그래프를 정적 분석해, 리팩터링 점검 순서(DFS 진입과 복귀, 공유 노드, 순환, 미해결 호출)를 인터랙티브 HTML 한 장으로 내보냅니다.** [Android Compose 리팩터링 진행 지침](../../guides/mobile/110-compose-refactoring.md)과 [iOS SwiftUI 리팩터링 진행 지침](../../guides/mobile/120-swiftui-refactoring.md)과 함께 사용합니다.
 
 ## 요구 사항
 

@@ -71,7 +71,7 @@ class CanonValidationTest(unittest.TestCase):
                                 "docs": [
                                     {
                                         "title": "백엔드 아키텍처와 실행 경계",
-                                        "path": "guides/backend/architecture.md",
+                                        "path": "guides/backend/000-architecture.md",
                                         "scopes": ["backend"],
                                     },
                                     {

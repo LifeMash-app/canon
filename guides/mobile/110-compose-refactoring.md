@@ -14,7 +14,7 @@
 | 조건 분기 | 화면 구성을 고르는 분기는 그 구성을 소유한 상위에, 컴포저블 자체의 표현을 정하는 분기는 해당 함수에 둡니다. |
 | Compose 작성 규칙 | 현재 함수에 적용되는 규칙을 시그니처, 호출부, 렌더링 구조와 대조합니다. |
 
-한 컴포저블 안에서만 읽고 바꾸는 상태는 해당 함수에서 관리합니다. 화면 구성에서 슬롯을 제공하는 쪽과 이를 배치하는 쪽의 책임을 확인합니다. 상태 흐름과 실행 경계는 [모바일 선언적 상태 흐름과 실행 경계](state-and-effects.md)를, Modifier와 호출 표기는 [Compose Modifier 사용과 레이아웃 책임](compose-modifiers.md)을 따릅니다.
+한 컴포저블 안에서만 읽고 바꾸는 상태는 해당 함수에서 관리합니다. 화면 구성에서 슬롯을 제공하는 쪽과 이를 배치하는 쪽의 책임을 확인합니다. 상태 흐름과 실행 경계는 [모바일 선언적 상태 흐름과 실행 경계](000-state-and-effects.md)를, Modifier와 호출 표기는 [Compose Modifier 사용과 레이아웃 책임](100-compose-modifiers.md)을 따릅니다.
 
 함수별 제약과 동작도 항목에 포함합니다. 각 항목에 판정 결과와 근거가 된 코드 위치를 적고, 적용할 항목이 없으면 확인 범위와 이유를 남깁니다. 점검을 마치기 전에 본문과 호출부를 체크리스트와 다시 대조하고, 새로 찾은 항목을 추가합니다. 같은 함수를 다시 방문하면 현재 코드 기준으로 체크리스트를 갱신합니다.
 
@@ -47,10 +47,10 @@
 
 ## 4. 길이 기준을 넘는 컴포저블 분리
 
-**길이 기준([Kotlin 정적 분석 기준](../kotlin/static-analysis.md))을 넘는 컴포저블을 나눌 때는 상태와 부수 효과를 원래 함수에 둔 채 화면 부분이나 하는 일 단위로 분리합니다.**
+**길이 기준([Kotlin 정적 분석 기준](../kotlin/100-static-analysis.md))을 넘는 컴포저블을 나눌 때는 상태와 부수 효과를 원래 함수에 둔 채 화면 부분이나 하는 일 단위로 분리합니다.**
 
 1. 나눌 함수의 `remember`, `rememberSaveable`, `LaunchedEffect`, `DisposableEffect` 키와 위치, Flow 연산 순서, 예외 처리를 먼저 표시합니다.
 2. 상태와 부수 효과는 원래 함수에 두고, 분리한 하위 컴포저블에는 값과 콜백만 넘깁니다.
-3. 새 컴포저블은 `modifier: Modifier = Modifier`를 첫 번째 선택 인자로 받아 최상위 노드에 한 번 적용하고, 호출 인자는 이름 있는 인자로 줄마다 씁니다([Compose Modifier 사용과 레이아웃 책임](compose-modifiers.md)).
+3. 새 컴포저블은 `modifier: Modifier = Modifier`를 첫 번째 선택 인자로 받아 최상위 노드에 한 번 적용하고, 호출 인자는 이름 있는 인자로 줄마다 씁니다([Compose Modifier 사용과 레이아웃 책임](100-compose-modifiers.md)).
 4. detekt baseline에 있던 함수면 baseline 파일에서 해당 `<ID>` 줄을 지우고, ViewModel을 하위 컴포저블에 넘기지 않았는지(`ViewModelInjection`) 확인합니다.
 5. `./gradlew detekt`, 단위 테스트, 디버그 빌드로 `LongMethod`와 `ComposableLongMethod` 위반이 없는지 검증한 뒤 기기에서 화면 동작이 동일한지 확인합니다.

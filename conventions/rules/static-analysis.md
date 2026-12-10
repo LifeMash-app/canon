@@ -1,6 +1,6 @@
 # 포맷과 정적 검사
 
-**포맷과 기계적 정적 검사는 도구가 강제하고, 코드 리뷰는 동작과 경계를 봅니다.** 언어별 정적 검사 기준값과 세부 규칙은 각 언어 가이드(예: [Kotlin 정적 분석 기준](../../guides/kotlin/static-analysis.md))에 둡니다.
+**포맷과 기계적 정적 검사는 도구가 강제하고, 코드 리뷰는 동작과 경계를 봅니다.** 언어별 정적 검사 기준값과 세부 규칙은 각 언어 가이드(예: [Kotlin 정적 분석 기준](../../guides/kotlin/100-static-analysis.md))에 둡니다.
 
 ## 규칙
 
@@ -19,4 +19,4 @@
 
 ## 언어별 정적 분석 가이드
 
-- [Kotlin 정적 분석 기준](../../guides/kotlin/static-analysis.md)
+- [Kotlin 정적 분석 기준](../../guides/kotlin/100-static-analysis.md)

@@ -24,7 +24,7 @@
 **저장과 삭제, 로그인, 로그아웃과 명시적인 새로고침은 콜드 Flow의 부수효과가 아니라 명시적인 명령(`suspend`) 함수로 호출합니다.**
 
 - **쓰기를 콜드 Flow 수집 부수효과로 옮기지 않음**<br>재수집이나 UI 복원 시 같은 쓰기 요청이 다시 실행될 수 있습니다. 변경의 멱등성 키(`Idempotency-Key`), 계정 결속, 불명확한 결과 재조회 규칙은 명령 경계에서 유지합니다.
-- **단순한 순차 작업은 `suspend` 함수와 `try/finally`로 표현함**<br>병렬 생산자가 필요할 때만 `channelFlow`를 쓰고 `CancellationException`을 실패 상태로 삼키지 않습니다. 버퍼, 취소, 재시도 정책은 전달 의미에 맞춰 고릅니다. 코루틴과 Flow의 세부 규범은 [이펙티브 코루틴 플로우](../kotlin/effective-coroutines-flow.md)를 따릅니다.
+- **단순한 순차 작업은 `suspend` 함수와 `try/finally`로 표현함**<br>병렬 생산자가 필요할 때만 `channelFlow`를 쓰고 `CancellationException`을 실패 상태로 삼키지 않습니다. 버퍼, 취소, 재시도 정책은 전달 의미에 맞춰 고릅니다. 코루틴과 Flow의 세부 규범은 [이펙티브 코루틴 플로우](../kotlin/000-effective-coroutines-flow.md)를 따릅니다.
 
 ## 4. 장기 실행 흐름과 동시성 정책
 

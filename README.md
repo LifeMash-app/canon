@@ -48,15 +48,15 @@ canon/
 | [principles/README.md](principles/README.md) | 모든 프로젝트에 공통인 설계 공리 `P-01`~`P-06` (`L0`) |
 | [routing.json](routing.json) | 작업 상황별 필독 문서와 범위 매핑 (`L1`) |
 | [conventions/README.md](conventions/README.md) | 이름, 테스트, 문체, 정적 검사, 버전 규칙과 절차 (`L2`) |
-| [guides/backend/architecture.md](guides/backend/architecture.md) | 모듈러 모놀리스, 순수 도메인 경계, 트랜잭션, 확장, 무중단 DB 변경 (`L2`) |
-| [guides/backend/conventions.md](guides/backend/conventions.md) | Spring Boot와 PostgreSQL 백엔드 코드 배치, HTTP, SQL, 보안, 테스트 기준 (`L2`) |
-| [guides/mobile/state-and-effects.md](guides/mobile/state-and-effects.md) | 선언적 상태 흐름, 실행 경계, 장기 런타임, 동시 요청 정책 (`L2`) |
-| [guides/mobile/compose-modifiers.md](guides/mobile/compose-modifiers.md) | Compose Modifier 전달 규약, 크기 책임, 호출 표기 (`L2`) |
-| [guides/mobile/compose-refactoring.md](guides/mobile/compose-refactoring.md) | Android Compose DFS 리팩터링 진행 지침 (`L2`) |
-| [guides/mobile/swiftui-refactoring.md](guides/mobile/swiftui-refactoring.md) | iOS SwiftUI DFS 리팩터링 진행 지침 (`L2`) |
-| [guides/mobile/release-safety-checklist.md](guides/mobile/release-safety-checklist.md) | 모바일 출시 안전 핵심 체크리스트 (`L2`) |
-| [guides/kotlin/effective-coroutines-flow.md](guides/kotlin/effective-coroutines-flow.md) | 코루틴과 Flow의 수명, 취소, 오류 전파, 동시성 규범 (`L2`) |
-| [guides/kotlin/static-analysis.md](guides/kotlin/static-analysis.md) | Kotlin 함수 길이, 매개변수, 식 본문 반환 타입과 detekt 기준 (`L2`) |
+| [guides/backend/000-architecture.md](guides/backend/000-architecture.md) | 모듈러 모놀리스, 순수 도메인 경계, 트랜잭션, 확장, 무중단 DB 변경 (`L2`) |
+| [guides/backend/100-conventions.md](guides/backend/100-conventions.md) | Spring Boot와 PostgreSQL 백엔드 코드 배치, HTTP, SQL, 보안, 테스트 기준 (`L2`) |
+| [guides/mobile/000-state-and-effects.md](guides/mobile/000-state-and-effects.md) | 선언적 상태 흐름, 실행 경계, 장기 런타임, 동시 요청 정책 (`L2`) |
+| [guides/mobile/100-compose-modifiers.md](guides/mobile/100-compose-modifiers.md) | Compose Modifier 전달 규약, 크기 책임, 호출 표기 (`L2`) |
+| [guides/mobile/110-compose-refactoring.md](guides/mobile/110-compose-refactoring.md) | Android Compose DFS 리팩터링 진행 지침 (`L2`) |
+| [guides/mobile/120-swiftui-refactoring.md](guides/mobile/120-swiftui-refactoring.md) | iOS SwiftUI DFS 리팩터링 진행 지침 (`L2`) |
+| [guides/mobile/200-release-safety-checklist.md](guides/mobile/200-release-safety-checklist.md) | 모바일 출시 안전 핵심 체크리스트 (`L2`) |
+| [guides/kotlin/000-effective-coroutines-flow.md](guides/kotlin/000-effective-coroutines-flow.md) | 코루틴과 Flow의 수명, 취소, 오류 전파, 동시성 규범 (`L2`) |
+| [guides/kotlin/100-static-analysis.md](guides/kotlin/100-static-analysis.md) | Kotlin 함수 길이, 매개변수, 식 본문 반환 타입과 detekt 기준 (`L2`) |
 | [tools/conventions/](tools/conventions/) | 규칙 검증, 단일 HTML 빌드, `AGENTS.md` 자동 동기화 스크립트 |
 | [tools/ui-dfs/README.md](tools/ui-dfs/README.md) | Compose와 SwiftUI 호출 그래프 정적 분석과 인터랙티브 DFS HTML 리포트 생성기 |
 
