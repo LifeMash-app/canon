@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas { width: 1200px; padding: 28px 32px 26px; background: #ffffff; }
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.title-group { display: flex; flex-direction: column; gap: 3px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1a73e8;
+}
+.title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124; }
+.badge-pill {
+  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
+  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+}
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+}
+.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  gap: 18px;
+  align-items: stretch;
+}
+.panel-tree {
+  background: #e8f0fe;
+  border: 1.5px solid #aecbfa;
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.panel-rules {
+  background: #e6f4ea;
+  border: 1.5px solid #a8dab5;
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 11px;
+}
+.p-title { font-size: 15.5px; font-weight: 800; color: #202124; margin-top: 6px; }
+.p-sub { font-size: 11.6px; color: #5f6368; }
+
+.svg-box {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 14px;
+  padding: 12px 10px 8px;
+}
+
+.loop-strip {
+  background: #202124;
+  color: #f8f9fa;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 11.6px;
+  line-height: 1.48;
+}
+.loop-strip strong { color: #f9ab00; }
+
+.r-card {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 13px;
+  padding: 12px 14px;
+}
+.r-card.amber {
+  background: #fef7e0;
+  border: 1.5px solid #f9ab00;
+}
+.r-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 8px; }
+.r-title { font-size: 13.2px; font-weight: 800; color: #202124; }
+.r-desc { font-size: 11.5px; line-height: 1.46; color: #3c4043; }
+.r-list {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px;
+}
+.r-mini {
+  background: #f8f9fa; border: 1px solid #e8eaed; border-radius: 8px;
+  padding: 7px 9px; font-size: 11px; line-height: 1.38; color: #3c4043;
+}
+.r-mini strong { color: #202124; display: block; margin-bottom: 2px; }
+
+.legend {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid #e8eaed;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; color: #5f6368;
+}
+.legend-items { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.line-solid-blue { width: 22px; height: 0; border-top: 2.5px solid #1a73e8; }
+.line-dashed-amber { width: 22px; height: 0; border-top: 2.5px dashed #e37400; }
+.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.legend-right { display: inline-flex; align-items: center; gap: 12px; }
+.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+.watermark {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+}
+.wm-mark {
+  width: 8px; height: 8px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="board">
+    <div class="topbar">
+      <div class="title-group">
+        <div class="eyebrow">iOS SwiftUI Refactoring</div>
+        <div class="title">DFS View Inspection Loop &amp; State Identity Boundaries</div>
+      </div>
+      <div class="badge-pill mono">Route -&gt; Screen -&gt; Child Views / Re-Check Parent on Edit</div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel-tree">
+        <div>
+          <span class="tag tag-blue">Depth-First Traversal</span>
+          <div class="p-title">Descend When Clean, Backtrack to Parent on Edit</div>
+          <div class="p-sub">Includes <span class="mono">body</span>, <span class="mono">@ViewBuilder</span>, <span class="mono">sheet</span>, <span class="mono">navigationDestination</span>, <span class="mono">overlay</span></div>
+        </div>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 510 296" width="100%" height="282" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+              </marker>
+              <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e37400"/>
+              </marker>
+            </defs>
+
+            <!-- Route -->
+            <rect x="145" y="10" width="220" height="50" rx="12" fill="#f3e8fd" stroke="#c084fc" stroke-width="1.8"/>
+            <text x="255" y="31" text-anchor="middle" font-size="13.5" font-weight="800" fill="#202124">1. Route (Entry Point)</text>
+            <text x="255" y="48" text-anchor="middle" font-size="10.5" fill="#6b21a8">Owns ObservableObject / Services</text>
+
+            <!-- Screen -->
+            <rect x="145" y="102" width="220" height="52" rx="12" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.8"/>
+            <text x="255" y="124" text-anchor="middle" font-size="13.5" font-weight="800" fill="#202124">2. Screen View</text>
+            <text x="255" y="141" text-anchor="middle" font-size="10.5" fill="#174ea6">Receives Values + Action Closures</text>
+
+            <!-- Child A (Edited) -->
+            <rect x="20" y="206" width="208" height="58" rx="12" fill="#fef7e0" stroke="#e37400" stroke-width="1.8"/>
+            <text x="124" y="228" text-anchor="middle" font-size="13" font-weight="800" fill="#202124">3. Child View (Edited)</text>
+            <text x="124" y="245" text-anchor="middle" font-size="10.5" fill="#b06000">Changed init / @Binding / slot</text>
+            <text x="124" y="258" text-anchor="middle" font-size="10" font-weight="700" fill="#e37400">Reopen affected checklist items</text>
+
+            <!-- Child B (Shared) -->
+            <rect x="272" y="206" width="218" height="58" rx="12" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.8"/>
+            <text x="381" y="228" text-anchor="middle" font-size="13" font-weight="800" fill="#0d652d">4. Shared Child View</text>
+            <text x="381" y="245" text-anchor="middle" font-size="10.5" fill="#137333">Verify body once; verify every</text>
+            <text x="381" y="258" text-anchor="middle" font-size="10.5" fill="#137333">caller's state, closures &amp; slots</text>
+
+            <!-- DFS downward arrows -->
+            <path d="M255 60 L255 98" stroke="#1a73e8" stroke-width="2" fill="none" marker-end="url(#arr-b)"/>
+            <text x="266" y="84" font-size="10" font-weight="700" fill="#1a73e8">Pass values</text>
+
+            <path d="M205 154 L145 202" stroke="#1a73e8" stroke-width="2" fill="none" marker-end="url(#arr-b)"/>
+            <path d="M305 154 L365 202" stroke="#1a73e8" stroke-width="2" fill="none" marker-end="url(#arr-b)"/>
+
+            <!-- Backtrack arrow on edit (Child A -> Screen -> Route) -->
+            <path d="M 48 206 C 14 166, 36 128, 141 128" stroke="#e37400" stroke-width="2.2" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-a)"/>
+            <rect x="14" y="138" width="110" height="30" rx="7" fill="#fef7e0" stroke="#f9ab00" stroke-width="1"/>
+            <text x="69" y="151" text-anchor="middle" font-size="9.8" font-weight="800" fill="#b06000">Backtrack to Parent</text>
+            <text x="69" y="163" text-anchor="middle" font-size="9.3" fill="#b06000">Re-check call site</text>
+
+            <!-- Hoisted state arrow to Route -->
+            <path d="M 145 114 C 102 92, 102 35, 141 35" stroke="#e37400" stroke-width="1.8" stroke-dasharray="4,4" fill="none" marker-end="url(#arr-a)"/>
+            <rect x="8" y="54" width="96" height="30" rx="7" fill="#fef7e0" stroke="#f9ab00" stroke-width="1"/>
+            <text x="56" y="67" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b06000">If state hoisted</text>
+            <text x="56" y="79" text-anchor="middle" font-size="9.2" fill="#b06000">re-check owner</text>
+
+            <!-- Sibling advance note -->
+            <text x="255" y="286" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">Mark branch Done only after the final edit's affected callers and children pass</text>
+          </svg>
+        </div>
+
+        <div class="loop-strip">
+          <strong>Visited != Verified:</strong> Separate "visited once" from "verified against the current code". Any edit reopens affected checklist items and re-checks the parent before moving to the next sibling.
+        </div>
+      </div>
+
+      <div class="panel-rules">
+        <div>
+          <span class="tag tag-green">SwiftUI View Boundaries</span>
+          <div class="p-title">What Each View Checklist Verifies</div>
+          <div class="p-sub">Build a dedicated checklist per view from signature, body, and real call sites</div>
+        </div>
+
+        <div class="r-card">
+          <div class="r-head">
+            <div class="r-title">1. State Ownership &amp; Hoisting</div>
+            <span class="tag tag-purple mono">@State / @Binding</span>
+          </div>
+          <div class="r-list">
+            <div class="r-mini">
+              <strong class="mono">@State private</strong>
+              Keep state read and mutated inside one view private to that view.
+            </div>
+            <div class="r-mini">
+              <strong class="mono">Lowest Common Parent</strong>
+              Hoist shared <span class="mono">@State</span>, <span class="mono">@StateObject</span>, <span class="mono">@FocusState</span> to the nearest coordinating parent.
+            </div>
+          </div>
+        </div>
+
+        <div class="r-card amber">
+          <div class="r-head">
+            <div class="r-title">2. View Identity &amp; State Retention</div>
+            <span class="tag tag-amber mono">if vs opacity / .id()</span>
+          </div>
+          <div class="r-desc">Removing a view via an <strong>if</strong> branch or changing <strong>.id(_:)</strong> destroys its <span class="mono">@State</span> and <span class="mono">@StateObject</span> instances. To hide a view while keeping its state alive, use <span class="mono">opacity(0)</span>, <span class="mono">allowsHitTesting(false)</span>, and <span class="mono">accessibilityHidden(true)</span>.</div>
+        </div>
+
+        <div class="r-card">
+          <div class="r-head">
+            <div class="r-title">3. Slots, Branching &amp; Runtime Proof</div>
+            <span class="tag tag-blue mono">@ViewBuilder / P-05</span>
+          </div>
+          <div class="r-desc">Use generic <span class="mono">@ViewBuilder</span> slots (avoid <span class="mono">AnyView</span>) so the caller's layout composition is readable at the call site. After refactoring, verify initial state, user actions, and return navigation in Simulator or on device for every affected entry point.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-items">
+        <span class="legend-item"><span class="line-solid-blue"></span> DFS Descent (View Creation)</span>
+        <span class="legend-item"><span class="line-dashed-amber"></span> Backtrack &amp; Re-Check After Edit</span>
+        <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> Shared View (Body Once, Callers Each)</span>
+      </div>
+      <div class="legend-right">
+        <span class="mono">guides/mobile/120-swiftui-refactoring.md</span>
+        <span class="wm-sep"></span>
+        <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>
