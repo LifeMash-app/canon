@@ -1,0 +1,24 @@
+{
+  "description": "sync_agents.py에 전달하는 프로젝트 대상 설정 예시입니다. 경로는 --workspace 기준 상대 경로입니다.",
+  "canonTitle": "Canon",
+  "targets": [
+    {
+      "agents": "AGENTS.md",
+      "scopes": ["전체"],
+      "routingScopes": ["backend", "mobile", "kotlin"],
+      "includeConventions": false
+    },
+    {
+      "agents": "backend/AGENTS.md",
+      "scopes": ["전체", "코드", "Kotlin", "backend"],
+      "routingScopes": ["backend"],
+      "termsDoc": "docs/terms.md"
+    },
+    {
+      "agents": "mobile/AGENTS.md",
+      "scopes": ["전체", "코드", "Kotlin", "Swift", "mobile"],
+      "routingScopes": ["mobile"],
+      "termsDoc": "docs/terms.md"
+    }
+  ]
+}

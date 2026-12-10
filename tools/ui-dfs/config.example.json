@@ -1,0 +1,12 @@
+{
+  "android": {
+    "directories": ["app-android", "core", "feature"],
+    "sourceMarkers": ["/src/main/kotlin/"],
+    "roots": ["HomeRoute", "DetailRoute"],
+    "bridgeFunctions": []
+  },
+  "ios": {
+    "directories": ["app-ios/App", "app-ios/Widget"],
+    "roots": ["MyApp", "HomeScreen"]
+  }
+}

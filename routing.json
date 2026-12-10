@@ -1,0 +1,74 @@
+{
+  "description": "작업 상황과 범위에 따라 읽어야 할 L2 활성 규범 문서와 관련 L0 설계 원칙을 연결하는 기본 라우팅 인덱스입니다.",
+  "routes": [
+    {
+      "id": "state-and-effects",
+      "when": "상태 소유권, 비동기 흐름, 코루틴 수명, 실행 경계를 설계하거나 수정할 때",
+      "scopes": ["backend", "mobile", "kotlin"],
+      "principles": ["P-01", "P-02", "P-03"],
+      "docs": [
+        {
+          "title": "백엔드 아키텍처와 실행 경계",
+          "path": "guides/backend/architecture.md",
+          "scopes": ["backend"]
+        },
+        {
+          "title": "모바일 선언적 상태 흐름과 실행 경계",
+          "path": "guides/mobile/state-and-effects.md",
+          "scopes": ["mobile"]
+        },
+        {
+          "title": "이펙티브 코루틴 플로우",
+          "path": "guides/kotlin/effective-coroutines-flow.md",
+          "scopes": ["backend", "mobile", "kotlin"]
+        }
+      ]
+    },
+    {
+      "id": "backend-implementation",
+      "when": "Spring Boot 기능 패키지를 추가하거나 서버 코드, 트랜잭션, 통합 테스트를 작성할 때",
+      "scopes": ["backend"],
+      "principles": ["P-03", "P-04", "P-05"],
+      "docs": [
+        {
+          "title": "백엔드 아키텍처와 실행 경계",
+          "path": "guides/backend/architecture.md",
+          "scopes": ["backend"]
+        },
+        {
+          "title": "백엔드 개발 컨벤션",
+          "path": "guides/backend/conventions.md",
+          "scopes": ["backend"]
+        }
+      ]
+    },
+    {
+      "id": "mobile-ui-and-release",
+      "when": "Compose나 SwiftUI 화면을 리팩터링하거나 모바일 출시 빌드를 점검할 때",
+      "scopes": ["mobile"],
+      "principles": ["P-01", "P-04", "P-05", "P-06"],
+      "docs": [
+        {
+          "title": "Compose Modifier 사용과 레이아웃 책임",
+          "path": "guides/mobile/compose-modifiers.md",
+          "scopes": ["mobile"]
+        },
+        {
+          "title": "Android Compose 리팩터링 진행 지침",
+          "path": "guides/mobile/compose-refactoring.md",
+          "scopes": ["mobile"]
+        },
+        {
+          "title": "iOS SwiftUI 리팩터링 진행 지침",
+          "path": "guides/mobile/swiftui-refactoring.md",
+          "scopes": ["mobile"]
+        },
+        {
+          "title": "모바일 출시 안전 체크리스트",
+          "path": "guides/mobile/release-safety-checklist.md",
+          "scopes": ["mobile"]
+        }
+      ]
+    }
+  ]
+}
