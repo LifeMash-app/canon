@@ -23,8 +23,8 @@ class CanonValidationTest(unittest.TestCase):
 
         # 검증: 핵심 계층 문서가 모두 읽히고 비어 있지 않다
         self.assertGreaterEqual(len(principles), 6)
-        self.assertGreaterEqual(len(documents), 15)
-        self.assertGreaterEqual(len(rules), 30)
+        self.assertGreaterEqual(len(documents), 11)
+        self.assertGreaterEqual(len(rules), 40)
         self.assertGreaterEqual(len(guides), 8)
         self.assertGreaterEqual(len(routes), 3)
 

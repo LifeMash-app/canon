@@ -52,5 +52,4 @@
 
 ## 관련 문서
 
-- [버전과 변경 기록의 근거](../rationale/versioning.md)
 - [라이브러리 릴리스하기](../guides/release-library.md)

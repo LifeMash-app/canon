@@ -49,5 +49,4 @@
 
 ## 관련 문서
 
-- [이름 규칙의 근거](../rationale/naming.md)
 - [용어 등록하기](../guides/add-term.md)

@@ -49,5 +49,4 @@
 
 ## 관련 문서
 
-- [포맷과 정적 검사의 근거](../rationale/static-analysis.md)
 - [긴 함수 나누기](../guides/split-long-function.md)

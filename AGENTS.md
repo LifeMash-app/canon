@@ -12,7 +12,7 @@
 <!-- sync_agents.py가 principles와 routing.json에서 만듭니다. 이 구간을 직접 고치지 않습니다. -->
 ## 공통 설계 원칙
 
-- 원칙의 원본과 적용 기준은 [Canon 공통 설계 원칙](principles/README.md)에 있고, 4계층 문서 구조와 전체 목록은 [Canon 문서 아키텍처](README.md)에 있습니다.
+- 원칙의 원본과 적용 기준은 [Canon 공통 설계 원칙](principles/README.md)에 있고, 3계층 문서 구조와 전체 목록은 [Canon 문서 아키텍처](README.md)에 있습니다.
 
 - **P-01** 같은 상태를 두 곳에 복사해 수동 동기화하지 않고 하나의 원본 상태에서 화면과 파생 값을 계산합니다.
 - **P-02** 수명, 취소, 정리, 타이밍을 수동 플래그나 임의 지연 대신 스코프와 연산자 같은 구조로 표현합니다.
@@ -34,11 +34,7 @@
 <!-- sync_agents.py가 conventions/rules에서 만듭니다. 이 구간을 직접 고치지 않습니다. -->
 ## 개발 컨벤션
 
-- 규칙의 원본, 근거, 절차는 [Canon 개발 컨벤션](conventions/README.md)에 있고, 리뷰에서는 규칙을 ID로 가리킵니다.
-
-### [결정 기록](conventions/rules/decision-records.md)
-
-- **D-02** 저장소의 결정 기록에는 구현 결정만 둡니다.
+- 규칙의 원본과 절차는 [Canon 개발 컨벤션](conventions/README.md)에 있고, 리뷰에서는 규칙을 ID로 가리킵니다.
 
 ### [문서 문체](conventions/rules/writing.md)
 

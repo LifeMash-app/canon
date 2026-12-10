@@ -87,7 +87,7 @@ def render_principles_block(
         "## 공통 설계 원칙",
         "",
         f"- 원칙의 원본과 적용 기준은 [{canon_title} 공통 설계 원칙]({principles_link})에 있고, "
-        f"4계층 문서 구조와 전체 목록은 [{canon_title} 문서 아키텍처]({docs_index_link})에 있습니다.",
+        f"3계층 문서 구조와 전체 목록은 [{canon_title} 문서 아키텍처]({docs_index_link})에 있습니다.",
     ]
 
     selected_principles = [
@@ -153,7 +153,7 @@ def render_conventions_block(
         skill_link = relative_link(agents_path, skill_path)
         lines.append(f"- 저장소 문서, PR 본문, 이슈, 커밋 설명을 쓸 때 [{skill_label}]({skill_link})를 따릅니다.")
     lines.append(
-        f"- 규칙의 원본, 근거, 절차는 [{canon_title} 개발 컨벤션]({source_link})에 있고, 리뷰에서는 규칙을 ID로 가리킵니다."
+        f"- 규칙의 원본과 절차는 [{canon_title} 개발 컨벤션]({source_link})에 있고, 리뷰에서는 규칙을 ID로 가리킵니다."
     )
     for document in documents:
         selected = [

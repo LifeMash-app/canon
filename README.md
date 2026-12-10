@@ -1,17 +1,16 @@
 # Canon
 
-**Canon은 언어와 제품에 무관한 엔지니어링 설계 공리, 개발 컨벤션, 플랫폼별 실전 가이드와 검증 도구를 모아 둔 오픈소스 엔지니어링 핸드북입니다.** 모든 저장소의 `AGENTS.md`에는 상시 공리(`L0`)와 조건부 라우팅 표(`L1`)만 싣고, 작업 시점에 맞는 활성 규범(`L2`)과 결정 근거(`L3`)는 필요할 때 링크로 찾아 읽습니다.
+**Canon은 언어와 제품에 무관한 엔지니어링 설계 공리, 개발 컨벤션, 플랫폼별 실전 가이드와 검증 도구를 모아 둔 오픈소스 엔지니어링 핸드북입니다.** 모든 저장소의 `AGENTS.md`에는 상시 공리(`L0`)와 조건부 라우팅 표(`L1`)만 싣고, 작업 시점에 맞는 활성 규범과 가이드(`L2`)는 필요할 때 링크로 찾아 읽습니다.
 
-## 4계층 문서 구조
+## 3계층 문서 구조
 
-![Canon 4계층 문서 아키텍처](images/canon-four-tier-architecture.png)
+![Canon 3-Tier Engineering Document Model](images/canon-three-tier-architecture.png)
 
 | 계층 | 이름 | 소비 시점 | 소유 위치 |
 | --- | --- | --- | --- |
 | L0 | 상시 공리 | 모든 작업 시작 시 항상 읽음 | [공통 설계 원칙](principles/README.md) |
 | L1 | 조건부 라우팅 표 | 작업 조건이 정해졌을 때 필요한 문서만 고름 | [문서 라우팅 인덱스](routing.json) |
-| L2 | 활성 규범 | 라우팅 조건에 맞을 때 전체를 읽음 | `conventions/rules/`, `guides/`와 각 프로젝트 `docs/` |
-| L3 | 결정 기록과 근거 | 왜 이 구조인지 확인하거나 구조를 바꿀 때 읽음 | `conventions/rationale/`와 각 프로젝트 `ADR-*.md` |
+| L2 | 활성 규범과 가이드 | 라우팅 조건에 맞을 때 전체를 읽음 | `conventions/`, `guides/`와 각 프로젝트 `docs/` |
 
 ## 저장소 구성
 
@@ -19,7 +18,7 @@
 | --- | --- |
 | [principles/README.md](principles/README.md) | 모든 프로젝트에 공통인 설계 공리 `P-01`~`P-06` (`L0`) |
 | [routing.json](routing.json) | 작업 상황별 필독 문서와 범위 매핑 (`L1`) |
-| [conventions/README.md](conventions/README.md) | 이름, 테스트, 결정 기록, 문체, 정적 검사, 버전 규칙과 근거 (`L2`, `L3`) |
+| [conventions/README.md](conventions/README.md) | 이름, 테스트, 문체, 정적 검사, 버전 규칙과 절차 (`L2`) |
 | [guides/backend/architecture.md](guides/backend/architecture.md) | 모듈러 모놀리스, 순수 도메인 경계, 트랜잭션, 확장, 무중단 DB 변경 (`L2`) |
 | [guides/backend/conventions.md](guides/backend/conventions.md) | Spring Boot와 PostgreSQL 백엔드 코드 배치, HTTP, SQL, 보안, 테스트 기준 (`L2`) |
 | [guides/mobile/state-and-effects.md](guides/mobile/state-and-effects.md) | 선언적 상태 흐름, 실행 경계, 장기 런타임, 동시 요청 정책 (`L2`) |
@@ -33,9 +32,9 @@
 
 ## 프로젝트에 적용하는 방법
 
-**Canon은 제품 중립적인 범용 코어로 유지하고, 프로젝트 고유의 도메인 용어, API 계약, 아키텍처 결정은 각 프로젝트 저장소의 오버레이로 둡니다.**
+**Canon은 제품 중립적인 범용 코어로 유지하고, 프로젝트 고유의 도메인 용어, API 계약, 구현 문서는 각 프로젝트 저장소의 오버레이로 둡니다.**
 
-![범용 코어(Canon)와 프로젝트 오버레이 동기화 구조](images/canon-overlay-flow.png)
+![Generic Core and Project Overlay Pipeline](images/canon-overlay-flow.png)
 
 1. 작업 공간에 `canon/` 저장소를 형제 폴더나 Git submodule로 배치합니다.
 2. 프로젝트 저장소에는 도메인 용어 사전([템플릿](conventions/rules/terms.template.md)), 프로젝트 전용 `routing.json`, 동기화 대상 목록([예시](tools/conventions/targets.example.json))을 둡니다.

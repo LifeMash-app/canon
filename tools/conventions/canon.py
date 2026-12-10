@@ -21,7 +21,6 @@ SCOPES = {"전체", "코드", "Kotlin", "Swift", "TypeScript", "backend", "mobil
 PREFIXES = {
     "rules/naming.md": "N",
     "rules/testing.md": "T",
-    "rules/decision-records.md": "D",
     "rules/writing.md": "W",
     "rules/static-analysis.md": "S",
     "rules/versioning.md": "V",
