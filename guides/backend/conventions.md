@@ -1,14 +1,12 @@
 # 백엔드 개발 컨벤션
 
-**백엔드 코드는 기능 패키지 안에서 바꾸고, 코드와 테스트, API 계약, migration을 한 변경에서 함께 검토합니다.** 이름, 포맷, 테스트 형식처럼 저장소 전체에 적용하는 규칙은 [개발 컨벤션](../../conventions/README.md)을 따르고, 이 문서는 Spring Boot와 PostgreSQL 서버에 적용하는 코드 배치, HTTP, 트랜잭션, 보안, 테스트 대상 기준을 다룹니다.
+**백엔드 코드는 기능 패키지 안에서 바꾸고, 코드와 테스트, API 계약, migration을 한 변경에서 함께 검토합니다.** 이름, 포맷, 테스트 형식처럼 저장소 전체에 적용하는 규칙은 [개발 컨벤션](../../conventions/README.md)을 따르고, 패키지 경계와 트랜잭션 구조는 [백엔드 아키텍처와 실행 경계](architecture.md)를 따릅니다. 이 문서는 Spring Boot와 PostgreSQL 서버를 매일 구현할 때 지키는 Kotlin 코드 스타일, HTTP와 오류 계약, SQL 안전성, 보안, 테스트 기준을 다룹니다.
 
-## 1. 변경 단위와 코드 배치
+## 1. 변경 단위와 Kotlin 구현 규칙
 
-한 변경은 사용자 흐름 하나나 기반 문제 하나를 끝내는 크기로 만들고, 검증되지 않은 과거 코드를 구현 템플릿으로 삼지 않습니다.
+한 변경은 사용자 흐름 하나나 기반 문제 하나를 끝내는 크기로 만들고, 검증되지 않은 과거 코드를 구현 템플릿으로 삼지 않습니다. 기능별 5개 패키지 배치와 `api` 접근 규칙은 [물리 구조와 기능 패키지](architecture.md#2-물리-구조와-기능-패키지)를 따릅니다.
 
-- **기능 코드는 `features.<기능>` 패키지 안에 둠**<br>전역 controller, service, repository 디렉터리로 기능을 나누지 않습니다. 패키지별 의존 규칙은 [백엔드 아키텍처와 실행 경계](architecture.md#2-물리-구조와-기능-패키지)를 따릅니다.
-- **다른 기능에는 그 기능의 `api` 패키지로만 접근함**<br>`web`은 HTTP를, `api`는 기능 사이의 협력 계약을 맡으므로 다른 기능의 `domain`, `application`, `infrastructure`, `web`을 직접 import하지 않습니다.
-- **인터페이스는 대체할 구현이나 경계가 있을 때만 둠**<br>외부 경계, 실제로 바꿔 끼우는 구현, 기능 사이 계약에 필요할 때 두고, 모든 Service에 같은 모양의 ServiceImpl을 만들지 않습니다.
+- **인터페이스는 대체할 구현이나 경계가 있을 때만 둠**<br>외부 경계, 실제로 바꿔 끼우는 구현, 기능 사이 `api` 계약에 필요할 때 두고, 모든 Service에 같은 모양의 ServiceImpl을 만들지 않습니다.
 - **DTO는 불변 `data class`로 만들고 변경 가능한 영속 모델은 밖으로 내보내지 않음**<br>의존성은 생성자로 주입하고 필드 주입이나 전역 service locator를 쓰지 않습니다.
 - **nullable은 값이 실제로 없을 수 있을 때만 씀**<br>입력 문제를 `!!`나 넓은 `catch`로 숨기지 않고, 의미 있는 값 객체는 불변 조건과 함께 도입합니다.
 - **이름과 포맷은 공통 컨벤션과 Kotlin 정적 분석 기준을 따름**<br>이름 표기와 금지 이름은 [N-01, N-07](../../conventions/rules/naming.md), 공통 포맷 규칙은 [S-01, S-02, S-07](../../conventions/rules/static-analysis.md), Kotlin detekt 기준값과 반환 타입 규칙은 [Kotlin 정적 분석 기준](../kotlin/static-analysis.md)을 따릅니다.
@@ -21,17 +19,60 @@
 - **형식은 `web`에서, 상태와 권한과 불변 조건은 `application`과 `domain`에서도 검증함**
 - **서버 기본 시간대에 의존하지 않음**<br>날짜만 있는 값은 ISO `LocalDate`로, 시각이 있는 값은 명시적 시간대 또는 UTC `Instant`로 처리합니다.
 - **목록은 안정된 순서와 제한된 범위를 가짐**<br>정렬 기준과 동률 처리, 페이지 크기, `hasMore` 같은 다음 페이지 표시를 정하고, 제한 없는 전체 조회를 만들지 않습니다.
-- **오류 응답에는 안정된 `code`와 `requestId`를 넣음**<br>필요하면 `fieldErrors`를 넣고, 예외 stack trace, SQL, 토큰, 민감한 본문은 응답에 넣지 않습니다.
-- **성공한 빈 결과, 조회 실패, 저장 미적용 확정, 결과 불명을 서로 다른 응답으로 구별함**
+- **오류 응답에는 안정된 `code`와 `requestId`를 넣음**<br>입력 검증 오류에는 `fieldErrors`를 함께 넣고, 예외 stack trace, SQL, 토큰, 민감한 본문은 응답에 넣지 않습니다.
 
-## 3. 트랜잭션과 SQL
+```json
+{
+  "code": "INVALID_REQUEST",
+  "message": "입력 형식을 확인해 주세요.",
+  "requestId": "req_01J9X7K2M8N4P6Q8R0S2T4V6W8",
+  "fieldErrors": [
+    {
+      "field": "dueDate",
+      "reason": "ISO_DATE_REQUIRED"
+    }
+  ]
+}
+```
 
-- **command 트랜잭션은 application use case가 시작하고 커밋함**<br>기능 사이 API는 호출한 쪽의 트랜잭션에 참여하고, lifecycle guard는 따로 커밋하지 않습니다.
+- **성공한 빈 결과, 조회 실패, 저장 미적용 확정, 결과 불명을 서로 다른 응답으로 구별함**<br>클라이언트가 재시도 가능 여부와 화면 복구 경로를 상태 코드와 `code`만으로 구분할 수 있어야 합니다.
+
+## 3. 멱등성, SQL 안전성과 마이그레이션
+
+단일 outer transaction과 `lifecycle guard` 실행 순서는 [트랜잭션과 동시성](architecture.md#5-트랜잭션과-동시성)을 따르고, 구현에서는 아래 요청 계약과 SQL 안전 규칙을 지킵니다.
+
 - **같은 의도의 재시도는 같은 요청 키(`Idempotency-Key`)를 씀**<br>내용이나 전제 조건을 고친 요청은 새 키를 쓰고, 결과 기록이 없다는 것만으로 미저장을 확정하지 않습니다.
-- **상태 설정은 값과 revision으로 저장함**<br>toggle 명령을 다시 보내는 비멱등 방식에 의존하지 않습니다.
-- **SQL 값은 parameter binding으로 넘김**<br>조회 권한, 삭제 조건, 집계에 같은 계약을 적용하고, 동적 정렬 필드처럼 SQL 구조를 바꾸는 입력은 allowlist로 제한합니다.
-- **유일성과 경합은 DB 제약으로도 보장함**<br>API 검증과 DB 제약을 함께 두고, 프로세스 메모리 검사만으로 보장하지 않습니다.
-- **migration은 새 파일로만 추가함**<br>공유 환경에 적용한 migration은 고치지 않고, 파괴적 변경과 데이터 backfill은 따로 검토합니다.
+- **상태 설정은 값과 `revision`으로 저장함**<br>toggle 명령을 다시 보내는 비멱등 방식에 의존하지 않고, 원하는 목표 상태와 현재 `revision`을 함께 받아 조건부 갱신합니다.
+- **SQL 값은 parameter binding으로 넘기고 구조 변경 입력은 allowlist로 제한함**<br>조회 권한, 삭제 조건, 집계에 같은 계약을 적용합니다. `ORDER BY` 컬럼이나 정렬 방향처럼 bind parameter로 넘길 수 없는 SQL 구조는 문자열 보간 대신 enum이나 고정 allowlist 맵으로만 매핑합니다.
+
+```kotlin
+// 동적 정렬은 enum allowlist로 고정된 SQL 조각에만 매핑하고, 값은 반드시 바인딩한다.
+enum class ItemSort(val orderBySql: String) {
+    UPDATED_DESC("updated_at DESC, id DESC"),
+    CREATED_ASC("created_at ASC, id ASC"),
+}
+
+fun findVisibleItems(ownerId: UUID, sort: ItemSort, limit: Int): List<ItemRow> {
+    val boundedLimit = limit.coerceIn(1, 100)
+    val sql = """
+        SELECT id, title, revision, updated_at
+        FROM items
+        WHERE owner_id = :ownerId
+          AND deleted_at IS NULL
+        ORDER BY ${sort.orderBySql}
+        LIMIT :limit
+    """.trimIndent()
+
+    return jdbcClient.sql(sql)
+        .param("ownerId", ownerId)
+        .param("limit", boundedLimit)
+        .query(::mapItemRow)
+        .list()
+}
+```
+
+- **유일성과 경합은 DB 제약으로도 보장함**<br>API 검증과 DB `UNIQUE` 제약을 함께 두고, 프로세스 메모리 검사만으로 유일성을 보장하지 않습니다.
+- **migration은 새 파일로만 추가함**<br>공유 환경에 적용한 migration은 고치지 않고, 파괴적 변경과 데이터 backfill은 [무중단 DB 변경 6단계](architecture.md#7-비동기-작업-무중단-db-변경-schema-호환성)에 따라 따로 검토합니다.
 
 ## 4. 보안과 운영 설정
 
