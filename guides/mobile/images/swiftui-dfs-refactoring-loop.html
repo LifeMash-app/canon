@@ -1,262 +1,332 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-steps="12" data-step-durations="2.0,2.0,2.2,2.2,2.0,2.8,2.6,2.8,2.5,2.5,2.4,3.4">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iOS SwiftUI 4-Level DFS Refactoring Loop</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body {
-  background: #ffffff;
-  color: #202124;
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-.canvas { width: 1200px; padding: 28px 32px 26px; background: #ffffff; }
-.board {
-  background: #f8f9fa;
-  border: 1px solid #e8eaed;
-  border-radius: 24px;
-  padding: 28px 30px 24px;
-}
-.topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 20px;
-}
-.title-group { display: flex; flex-direction: column; gap: 3px; }
-.eyebrow {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #1a73e8;
-}
-.title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124; }
-.badge-pill {
-  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
-  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
-}
-.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
-.tag {
-  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
-  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
-  padding: 4px 9px; border-radius: 999px;
-}
-.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
-.tag-blue { background: #d2e3fc; color: #174ea6; }
-.tag-green { background: #ceead6; color: #0d652d; }
-.tag-amber { background: #feefc3; color: #b06000; }
-.tag-purple { background: #e9d5ff; color: #6b21a8; }
-.tag-red { background: #fad2cf; color: #a50e0e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #ffffff;
+    color: #202124;
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+  .canvas { width: 1200px; padding: 26px 30px 24px; background: #ffffff; }
+  .board {
+    background: #f8f9fa;
+    border: 1px solid #e8eaed;
+    border-radius: 24px;
+    padding: 24px 26px 20px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 16px;
+  }
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #1a73e8;
+  }
+  .title { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: #202124; }
+  .badge-pill {
+    font-size: 11.5px; font-weight: 700; padding: 6px 12px;
+    border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+  }
+  .controls { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    appearance: none; border: 1px solid #dadce0; background: #ffffff; color: #202124;
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: #1a73e8; color: #ffffff; border-color: transparent; }
+  .static-mode .controls { display: none; }
+  .interactive-mode .static-badge { display: none; }
 
-.two-col {
-  display: grid;
-  grid-template-columns: 1.06fr 0.94fr;
-  gap: 18px;
-  align-items: stretch;
-}
-.panel-tree {
-  background: #e8f0fe;
-  border: 1.5px solid #aecbfa;
-  border-radius: 18px;
-  padding: 18px 20px;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-}
-.panel-rules {
-  background: #e6f4ea;
-  border: 1.5px solid #a8dab5;
-  border-radius: 18px;
-  padding: 18px 20px;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 11px;
-}
-.p-title { font-size: 15.5px; font-weight: 800; color: #202124; margin-top: 6px; }
-.p-sub { font-size: 11.6px; color: #5f6368; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.38fr 0.62fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .stage-card {
+    background: #ffffff;
+    border: 1.5px solid #dadce0;
+    border-radius: 18px;
+    padding: 15px 16px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .stage-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px; gap: 8px;
+  }
+  .phase-pill {
+    font-size: 11.5px; font-weight: 800; padding: 4px 11px; border-radius: 999px;
+  }
+  .phase-descend { background: #d2e3fc; color: #174ea6; }
+  .phase-edit { background: #fad2cf; color: #a50e0e; }
+  .phase-backtrack { background: #feefc3; color: #b06000; }
+  .phase-verify { background: #ceead6; color: #0d652d; }
+  .step-counter { font-size: 12px; font-weight: 700; color: #5f6368; }
 
-.svg-box {
-  background: #ffffff;
-  border: 1px solid #dadce0;
-  border-radius: 14px;
-  padding: 12px 10px 8px;
-}
+  .node-rect { transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease; }
+  .static-mode .node-rect, .static-mode #cursorGroup { transition: none !important; }
+  .glow-blue { filter: drop-shadow(0 0 7px rgba(26, 115, 232, 0.34)); }
+  .glow-amber { filter: drop-shadow(0 0 8px rgba(227, 116, 0, 0.42)); }
+  .glow-red { filter: drop-shadow(0 0 8px rgba(217, 48, 37, 0.42)); }
+  .glow-green { filter: drop-shadow(0 0 7px rgba(30, 142, 62, 0.36)); }
 
-.loop-strip {
-  background: #202124;
-  color: #f8f9fa;
-  border-radius: 12px;
-  padding: 11px 14px;
-  font-size: 11.6px;
-  line-height: 1.48;
-}
-.loop-strip strong { color: #f9ab00; }
+  .edge-flow { stroke-dasharray: 8 5; }
+  .interactive-mode .edge-flow { animation: dashFlow 0.7s linear infinite; }
+  @keyframes dashFlow { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
 
-.r-card {
-  background: #ffffff;
-  border: 1px solid #dadce0;
-  border-radius: 13px;
-  padding: 12px 14px;
-}
-.r-card.amber {
-  background: #fef7e0;
-  border: 1.5px solid #f9ab00;
-}
-.r-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 8px; }
-.r-title { font-size: 13.2px; font-weight: 800; color: #202124; }
-.r-desc { font-size: 11.5px; line-height: 1.46; color: #3c4043; }
-.r-list {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px;
-}
-.r-mini {
-  background: #f8f9fa; border: 1px solid #e8eaed; border-radius: 8px;
-  padding: 7px 9px; font-size: 11px; line-height: 1.38; color: #3c4043;
-}
-.r-mini strong { color: #202124; display: block; margin-bottom: 2px; }
+  .inspector { display: flex; flex-direction: column; gap: 12px; }
+  .info-panel {
+    background: #ffffff;
+    border: 1.5px solid #dadce0;
+    border-radius: 16px;
+    padding: 14px 15px;
+  }
+  .info-label {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em;
+    text-transform: uppercase; color: #5f6368;
+    margin-bottom: 6px; display: flex; justify-content: space-between;
+  }
+  .action-title { font-size: 14.5px; font-weight: 800; color: #202124; margin-bottom: 5px; }
+  .action-desc { font-size: 12px; line-height: 1.48; color: #3c4043; min-height: 54px; }
 
-.legend {
-  margin-top: 18px; padding-top: 14px; border-top: 1px solid #e8eaed;
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 11.5px; color: #5f6368;
-}
-.legend-items { display: flex; align-items: center; gap: 18px; }
-.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
-.line-solid-blue { width: 22px; height: 0; border-top: 2.5px solid #1a73e8; }
-.line-dashed-amber { width: 22px; height: 0; border-top: 2.5px dashed #e37400; }
-.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
-.legend-right { display: inline-flex; align-items: center; gap: 12px; }
-.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
-.watermark {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
-}
-.wm-mark {
-  width: 8px; height: 8px; border-radius: 2.5px;
-  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
-  display: inline-block;
-}
+  .stack-strip {
+    margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 24px;
+  }
+  .stack-chip {
+    font-size: 10.2px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+    background: #f1f3f4; color: #202124;
+  }
+  .stack-chip.top { background: #d2e3fc; color: #174ea6; }
+  .stack-sep { font-size: 10px; color: #80868b; }
+
+  .checklist { display: flex; flex-direction: column; gap: 6px; }
+  .chk-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 9px; background: #f8f9fa; border: 1px solid #e8eaed;
+    font-size: 11.5px;
+  }
+  .chk-row.current { border-color: #1a73e8; background: #f3f7fe; }
+  .chk-left { display: flex; align-items: center; gap: 7px; }
+  .depth-tag {
+    font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+    background: #ffffff; color: #5f6368; border: 1px solid #dadce0;
+  }
+  .chk-name { font-weight: 700; color: #202124; }
+  .chk-badge {
+    font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  .st-pending  { background: #e8eaed; color: #5f6368; }
+  .st-checking { background: #d2e3fc; color: #174ea6; }
+  .st-visited  { background: #e9d5ff; color: #6b21a8; }
+  .st-edited   { background: #fad2cf; color: #a50e0e; }
+  .st-reopened { background: #feefc3; color: #b06000; }
+  .st-verified { background: #ceead6; color: #0d652d; }
+
+  .timeline {
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin-top: 14px;
+  }
+  .dot-btn {
+    appearance: none; border: 1px solid #dadce0; background: #ffffff; color: #5f6368;
+    border-radius: 8px; padding: 5px 0; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .dot-btn.active { background: #1a73e8; border-color: #1a73e8; color: #ffffff; }
+  .dot-btn.edit-step.active { background: #d93025; border-color: #d93025; color: #ffffff; }
+  .dot-btn.back-step.active { background: #e37400; border-color: #e37400; color: #ffffff; }
+  .dot-btn.done-step.active { background: #1e8e3e; border-color: #1e8e3e; color: #ffffff; }
+
+  .legend {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #e8eaed;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: #5f6368;
+  }
+  .legend-items { display: flex; align-items: center; gap: 16px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .swatch { width: 11px; height: 11px; border-radius: 3.5px; display: inline-block; }
+  .legend-right { display: inline-flex; align-items: center; gap: 12px; }
+  .wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+  .watermark {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+  }
+  .wm-mark {
+    width: 8px; height: 8px; border-radius: 2.5px;
+    background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+    display: inline-block;
+  }
 </style>
 </head>
-<body>
+<body class="interactive-mode">
 <div class="canvas">
   <div class="board">
     <div class="topbar">
-      <div class="title-group">
+      <div>
         <div class="eyebrow">iOS SwiftUI Refactoring</div>
-        <div class="title">DFS View Inspection Loop &amp; State Identity Boundaries</div>
+        <div class="title">4-Level DFS Inspection Loop: Descend, Hoist State &amp; Re-Check Parent</div>
       </div>
-      <div class="badge-pill mono">Route -&gt; Screen -&gt; Child Views / Re-Check Parent on Edit</div>
-    </div>
-
-    <div class="two-col">
-      <div class="panel-tree">
-        <div>
-          <span class="tag tag-blue">Depth-First Traversal</span>
-          <div class="p-title">Descend When Clean, Backtrack to Parent on Edit</div>
-          <div class="p-sub">Includes <span class="mono">body</span>, <span class="mono">@ViewBuilder</span>, <span class="mono">sheet</span>, <span class="mono">navigationDestination</span>, <span class="mono">overlay</span></div>
-        </div>
-
-        <div class="svg-box">
-          <svg viewBox="0 0 510 296" width="100%" height="282" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
-              </marker>
-              <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e37400"/>
-              </marker>
-            </defs>
-
-            <!-- Route -->
-            <rect x="145" y="10" width="220" height="50" rx="12" fill="#f3e8fd" stroke="#c084fc" stroke-width="1.8"/>
-            <text x="255" y="31" text-anchor="middle" font-size="13.5" font-weight="800" fill="#202124">1. Route (Entry Point)</text>
-            <text x="255" y="48" text-anchor="middle" font-size="10.5" fill="#6b21a8">Owns ObservableObject / Services</text>
-
-            <!-- Screen -->
-            <rect x="145" y="102" width="220" height="52" rx="12" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.8"/>
-            <text x="255" y="124" text-anchor="middle" font-size="13.5" font-weight="800" fill="#202124">2. Screen View</text>
-            <text x="255" y="141" text-anchor="middle" font-size="10.5" fill="#174ea6">Receives Values + Action Closures</text>
-
-            <!-- Child A (Edited) -->
-            <rect x="20" y="206" width="208" height="58" rx="12" fill="#fef7e0" stroke="#e37400" stroke-width="1.8"/>
-            <text x="124" y="228" text-anchor="middle" font-size="13" font-weight="800" fill="#202124">3. Child View (Edited)</text>
-            <text x="124" y="245" text-anchor="middle" font-size="10.5" fill="#b06000">Changed init / @Binding / slot</text>
-            <text x="124" y="258" text-anchor="middle" font-size="10" font-weight="700" fill="#e37400">Reopen affected checklist items</text>
-
-            <!-- Child B (Shared) -->
-            <rect x="272" y="206" width="218" height="58" rx="12" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.8"/>
-            <text x="381" y="228" text-anchor="middle" font-size="13" font-weight="800" fill="#0d652d">4. Shared Child View</text>
-            <text x="381" y="245" text-anchor="middle" font-size="10.5" fill="#137333">Verify body once; verify every</text>
-            <text x="381" y="258" text-anchor="middle" font-size="10.5" fill="#137333">caller's state, closures &amp; slots</text>
-
-            <!-- DFS downward arrows -->
-            <path d="M255 60 L255 98" stroke="#1a73e8" stroke-width="2" fill="none" marker-end="url(#arr-b)"/>
-            <text x="266" y="84" font-size="10" font-weight="700" fill="#1a73e8">Pass values</text>
-
-            <path d="M205 154 L145 202" stroke="#1a73e8" stroke-width="2" fill="none" marker-end="url(#arr-b)"/>
-            <path d="M305 154 L365 202" stroke="#1a73e8" stroke-width="2" fill="none" marker-end="url(#arr-b)"/>
-
-            <!-- Backtrack arrow on edit (Child A -> Screen -> Route) -->
-            <path d="M 48 206 C 14 166, 36 128, 141 128" stroke="#e37400" stroke-width="2.2" stroke-dasharray="5,4" fill="none" marker-end="url(#arr-a)"/>
-            <rect x="14" y="138" width="110" height="30" rx="7" fill="#fef7e0" stroke="#f9ab00" stroke-width="1"/>
-            <text x="69" y="151" text-anchor="middle" font-size="9.8" font-weight="800" fill="#b06000">Backtrack to Parent</text>
-            <text x="69" y="163" text-anchor="middle" font-size="9.3" fill="#b06000">Re-check call site</text>
-
-            <!-- Hoisted state arrow to Route -->
-            <path d="M 145 114 C 102 92, 102 35, 141 35" stroke="#e37400" stroke-width="1.8" stroke-dasharray="4,4" fill="none" marker-end="url(#arr-a)"/>
-            <rect x="8" y="54" width="96" height="30" rx="7" fill="#fef7e0" stroke="#f9ab00" stroke-width="1"/>
-            <text x="56" y="67" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b06000">If state hoisted</text>
-            <text x="56" y="79" text-anchor="middle" font-size="9.2" fill="#b06000">re-check owner</text>
-
-            <!-- Sibling advance note -->
-            <text x="255" y="286" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">Mark branch Done only after the final edit's affected callers and children pass</text>
-          </svg>
-        </div>
-
-        <div class="loop-strip">
-          <strong>Visited != Verified:</strong> Separate "visited once" from "verified against the current code". Any edit reopens affected checklist items and re-checks the parent before moving to the next sibling.
-        </div>
-      </div>
-
-      <div class="panel-rules">
-        <div>
-          <span class="tag tag-green">SwiftUI View Boundaries</span>
-          <div class="p-title">What Each View Checklist Verifies</div>
-          <div class="p-sub">Build a dedicated checklist per view from signature, body, and real call sites</div>
-        </div>
-
-        <div class="r-card">
-          <div class="r-head">
-            <div class="r-title">1. State Ownership &amp; Hoisting</div>
-            <span class="tag tag-purple mono">@State / @Binding</span>
-          </div>
-          <div class="r-list">
-            <div class="r-mini">
-              <strong class="mono">@State private</strong>
-              Keep state read and mutated inside one view private to that view.
-            </div>
-            <div class="r-mini">
-              <strong class="mono">Lowest Common Parent</strong>
-              Hoist shared <span class="mono">@State</span>, <span class="mono">@StateObject</span>, <span class="mono">@FocusState</span> to the nearest coordinating parent.
-            </div>
-          </div>
-        </div>
-
-        <div class="r-card amber">
-          <div class="r-head">
-            <div class="r-title">2. View Identity &amp; State Retention</div>
-            <span class="tag tag-amber mono">if vs opacity / .id()</span>
-          </div>
-          <div class="r-desc">Removing a view via an <strong>if</strong> branch or changing <strong>.id(_:)</strong> destroys its <span class="mono">@State</span> and <span class="mono">@StateObject</span> instances. To hide a view while keeping its state alive, use <span class="mono">opacity(0)</span>, <span class="mono">allowsHitTesting(false)</span>, and <span class="mono">accessibilityHidden(true)</span>.</div>
-        </div>
-
-        <div class="r-card">
-          <div class="r-head">
-            <div class="r-title">3. Slots, Branching &amp; Runtime Proof</div>
-            <span class="tag tag-blue mono">@ViewBuilder / P-05</span>
-          </div>
-          <div class="r-desc">Use generic <span class="mono">@ViewBuilder</span> slots (avoid <span class="mono">AnyView</span>) so the caller's layout composition is readable at the call site. After refactoring, verify initial state, user actions, and return navigation in Simulator or on device for every affected entry point.</div>
-        </div>
+      <div class="badge-pill mono static-badge">12-Step Automated Loop / Route -&gt; Screen -&gt; Subtrees</div>
+      <div class="controls">
+        <button class="btn primary" id="playBtn" type="button">Pause</button>
+        <button class="btn" id="prevBtn" type="button">Prev</button>
+        <button class="btn" id="nextBtn" type="button">Next</button>
+        <button class="btn mono" id="speedBtn" type="button">1.0x</button>
       </div>
     </div>
+
+    <div class="main-grid">
+      <div class="stage-card">
+        <div class="stage-head">
+          <span class="phase-pill phase-descend" id="phasePill">DFS Start</span>
+          <span class="step-counter mono" id="stepCounter">Step 1 / 12</span>
+        </div>
+
+        <svg viewBox="0 0 660 392" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#bdc1c6"/>
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#e37400"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e8e3e"/>
+            </marker>
+          </defs>
+
+          <g font-size="9.5" font-weight="700" fill="#9aa0a6" class="mono">
+            <text x="8" y="38">L0</text>
+            <line x1="28" y1="74" x2="648" y2="74" stroke="#f1f3f4" stroke-width="1"/>
+            <text x="8" y="128">L1</text>
+            <line x1="28" y1="168" x2="648" y2="168" stroke="#f1f3f4" stroke-width="1"/>
+            <text x="8" y="226">L2</text>
+            <line x1="28" y1="268" x2="648" y2="268" stroke="#f1f3f4" stroke-width="1"/>
+            <text x="8" y="328">L3</text>
+          </g>
+
+          <path id="e-r-s"    d="M342 62 L342 94" stroke="#bdc1c6" stroke-width="2.2" fill="none" marker-end="url(#arr-gray)"/>
+          <path id="e-s-f"    d="M286 150 L226 190" stroke="#bdc1c6" stroke-width="2.2" fill="none" marker-end="url(#arr-gray)"/>
+          <path id="e-s-sum"  d="M398 150 L492 190" stroke="#bdc1c6" stroke-width="2.2" fill="none" marker-end="url(#arr-gray)"/>
+          <path id="e-f-n"    d="M178 248 L128 294" stroke="#bdc1c6" stroke-width="2.2" fill="none" marker-end="url(#arr-gray)"/>
+          <path id="e-f-b"    d="M254 248 L306 294" stroke="#bdc1c6" stroke-width="2.2" fill="none" marker-end="url(#arr-gray)"/>
+          <path id="e-sum-st" d="M524 248 L524 294" stroke="#bdc1c6" stroke-width="2.2" fill="none" marker-end="url(#arr-gray)"/>
+
+          <path id="e-back-b-f" d="M 372 298 C 406 266, 382 228, 316 224" stroke="#e37400" stroke-width="2.6" fill="none" opacity="0.14" marker-end="url(#arr-amber)"/>
+          <path id="e-back-f-s" d="M 116 206 C 68 176, 114 124, 228 124" stroke="#e37400" stroke-width="2.6" fill="none" opacity="0.14" marker-end="url(#arr-amber)"/>
+
+          <g id="pill-back-bf" opacity="0.2">
+            <rect x="342" y="250" width="102" height="26" rx="6" fill="#fef7e0" stroke="#f9ab00" stroke-width="1"/>
+            <text x="393" y="261.5" text-anchor="middle" font-size="9" font-weight="800" fill="#b06000">1st Backtrack</text>
+            <text x="393" y="272" text-anchor="middle" font-size="8.6" fill="#b06000">Reopen FormSection</text>
+          </g>
+          <g id="pill-back-fs" opacity="0.2">
+            <rect x="38" y="132" width="132" height="28" rx="6" fill="#fef7e0" stroke="#f9ab00" stroke-width="1"/>
+            <text x="104" y="144" text-anchor="middle" font-size="9" font-weight="800" fill="#b06000">Hoist Stops at Screen</text>
+            <text x="104" y="155" text-anchor="middle" font-size="8.6" fill="#b06000">Lowest common parent</text>
+          </g>
+
+          <g transform="translate(232, 10)">
+            <rect class="node-rect" id="rect-route" width="220" height="52" rx="12" fill="#ffffff" stroke="#dadce0" stroke-width="2"/>
+            <text x="12" y="22" font-size="12.5" font-weight="800" fill="#202124">ProfileRoute</text>
+            <text x="12" y="39" font-size="10" fill="#5f6368">Entry / ObservableObject</text>
+            <rect id="bg-route" x="144" y="12" width="66" height="19" rx="9.5" fill="#e8eaed"/>
+            <text id="tx-route" x="177" y="25" text-anchor="middle" font-size="9" font-weight="800" fill="#5f6368">PENDING</text>
+          </g>
+
+          <g transform="translate(232, 98)">
+            <rect class="node-rect" id="rect-screen" width="220" height="52" rx="12" fill="#ffffff" stroke="#dadce0" stroke-width="2"/>
+            <text x="12" y="22" font-size="12.5" font-weight="800" fill="#202124">ProfileScreen</text>
+            <text x="12" y="39" font-size="10" fill="#5f6368">Draft Owner (LCP)</text>
+            <rect id="bg-screen" x="144" y="12" width="66" height="19" rx="9.5" fill="#e8eaed"/>
+            <text id="tx-screen" x="177" y="25" text-anchor="middle" font-size="9" font-weight="800" fill="#5f6368">PENDING</text>
+          </g>
+
+          <g transform="translate(114, 194)">
+            <rect class="node-rect" id="rect-form" width="198" height="54" rx="12" fill="#ffffff" stroke="#dadce0" stroke-width="2"/>
+            <text x="12" y="22" font-size="12.5" font-weight="800" fill="#202124">FormSection</text>
+            <text x="12" y="39" font-size="9.8" fill="#5f6368">Left Subtree (2 Leaves)</text>
+            <rect id="bg-form" x="124" y="12" width="64" height="19" rx="9.5" fill="#e8eaed"/>
+            <text id="tx-form" x="156" y="25" text-anchor="middle" font-size="8.8" font-weight="800" fill="#5f6368">PENDING</text>
+          </g>
+
+          <g transform="translate(422, 194)">
+            <rect class="node-rect" id="rect-summary" width="204" height="54" rx="12" fill="#ffffff" stroke="#dadce0" stroke-width="2"/>
+            <text x="12" y="22" font-size="12.5" font-weight="800" fill="#202124">SummaryCard</text>
+            <text x="12" y="39" font-size="9.8" fill="#137333">Shared View (2 Callers)</text>
+            <rect id="bg-summary" x="130" y="12" width="64" height="19" rx="9.5" fill="#e8eaed"/>
+            <text id="tx-summary" x="162" y="25" text-anchor="middle" font-size="8.8" font-weight="800" fill="#5f6368">PENDING</text>
+          </g>
+
+          <g transform="translate(36, 298)">
+            <rect class="node-rect" id="rect-name" width="170" height="56" rx="12" fill="#ffffff" stroke="#dadce0" stroke-width="2"/>
+            <text x="11" y="22" font-size="12" font-weight="800" fill="#202124">NameField</text>
+            <text x="11" y="38" font-size="9.5" fill="#5f6368">Clean leaf (@Binding)</text>
+            <rect id="bg-name" x="100" y="11" width="60" height="18" rx="9" fill="#e8eaed"/>
+            <text id="tx-name" x="130" y="23.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#5f6368">PENDING</text>
+          </g>
+
+          <g transform="translate(224, 298)">
+            <rect class="node-rect" id="rect-bio" width="180" height="56" rx="12" fill="#ffffff" stroke="#dadce0" stroke-width="2"/>
+            <text x="11" y="22" font-size="12" font-weight="800" fill="#202124">BioField</text>
+            <text x="11" y="38" font-size="9.5" fill="#5f6368" id="bioSub">Owns draft + if-branch</text>
+            <rect id="bg-bio" x="110" y="11" width="60" height="18" rx="9" fill="#e8eaed"/>
+            <text id="tx-bio" x="140" y="23.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#5f6368">PENDING</text>
+          </g>
+
+          <g transform="translate(438, 298)">
+            <rect class="node-rect" id="rect-badge" width="172" height="56" rx="12" fill="#ffffff" stroke="#dadce0" stroke-width="2"/>
+            <text x="11" y="22" font-size="12" font-weight="800" fill="#202124">StatusBadge</text>
+            <text x="11" y="38" font-size="9.5" fill="#5f6368">Pure display leaf</text>
+            <rect id="bg-badge" x="102" y="11" width="60" height="18" rx="9" fill="#e8eaed"/>
+            <text id="tx-badge" x="132" y="23.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#5f6368">PENDING</text>
+          </g>
+
+          <g id="cursorGroup" style="transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);">
+            <circle cx="0" cy="0" r="11" fill="none" stroke="#1a73e8" stroke-width="2.4" opacity="0.45" id="cursorRing"/>
+            <circle cx="0" cy="0" r="6" fill="#1a73e8" stroke="#ffffff" stroke-width="2" id="cursorDot"/>
+          </g>
+
+          <text x="330" y="380" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">
+            True DFS verifies the entire left subtree (L0 -&gt; L1 -&gt; L2 -&gt; L3) before advancing to L2 sibling SummaryCard
+          </text>
+        </svg>
+      </div>
+
+      <div class="inspector">
+        <div class="info-panel">
+          <div class="info-label">
+            <span>Current Action</span>
+            <span class="mono" id="depthTag">Depth L0</span>
+          </div>
+          <div class="action-title" id="actionTitle">1. Start at ProfileRoute</div>
+          <div class="action-desc" id="actionDesc"></div>
+          <div class="info-label" style="margin-top:10px;margin-bottom:3px;">Active DFS Stack</div>
+          <div class="stack-strip mono" id="stackStrip"></div>
+        </div>
+
+        <div class="info-panel" style="flex:1;">
+          <div class="info-label"><span>All 7 Views Status</span><span class="mono" id="verifiedCount">0 / 7 Verified</span></div>
+          <div class="checklist" id="checklistBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
 
     <div class="legend">
       <div class="legend-items">
-        <span class="legend-item"><span class="line-solid-blue"></span> DFS Descent (View Creation)</span>
-        <span class="legend-item"><span class="line-dashed-amber"></span> Backtrack &amp; Re-Check After Edit</span>
-        <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> Shared View (Body Once, Callers Each)</span>
+        <span class="legend-item"><span class="swatch" style="background:#d2e3fc;border:1px solid #1a73e8;"></span> Checking</span>
+        <span class="legend-item"><span class="swatch" style="background:#e9d5ff;border:1px solid #7b1fa2;"></span> Visited</span>
+        <span class="legend-item"><span class="swatch" style="background:#fad2cf;border:1px solid #d93025;"></span> Edited</span>
+        <span class="legend-item"><span class="swatch" style="background:#feefc3;border:1px solid #e37400;"></span> Reopened</span>
+        <span class="legend-item"><span class="swatch" style="background:#ceead6;border:1px solid #1e8e3e;"></span> Verified</span>
       </div>
       <div class="legend-right">
         <span class="mono">guides/mobile/120-swiftui-refactoring.md</span>
@@ -266,7 +336,287 @@ html, body {
     </div>
   </div>
 </div>
+
 <script>
+const STATUS = {
+  pending:  { label: "PENDING",  bg: "#ffffff", stroke: "#dadce0", bBg: "#e8eaed", bTx: "#5f6368", cls: "st-pending" },
+  checking: { label: "CHECKING", bg: "#e8f0fe", stroke: "#1a73e8", bBg: "#d2e3fc", bTx: "#174ea6", cls: "st-checking" },
+  visited:  { label: "VISITED",  bg: "#f3e8fd", stroke: "#9333ea", bBg: "#e9d5ff", bTx: "#6b21a8", cls: "st-visited" },
+  edited:   { label: "EDITED",   bg: "#fce8e6", stroke: "#d93025", bBg: "#fad2cf", bTx: "#a50e0e", cls: "st-edited" },
+  reopened: { label: "REOPENED", bg: "#fef7e0", stroke: "#e37400", bBg: "#feefc3", bTx: "#b06000", cls: "st-reopened" },
+  verified: { label: "VERIFIED", bg: "#e6f4ea", stroke: "#1e8e3e", bBg: "#ceead6", bTx: "#0d652d", cls: "st-verified" },
+};
+
+const NODES = [
+  { id: "route",   name: "ProfileRoute",  depth: "L0", pos: { x: 342, y: 10 } },
+  { id: "screen",  name: "ProfileScreen", depth: "L1", pos: { x: 342, y: 98 } },
+  { id: "form",    name: "FormSection",   depth: "L2", pos: { x: 213, y: 194 } },
+  { id: "name",    name: "NameField",     depth: "L3", pos: { x: 121, y: 298 } },
+  { id: "bio",     name: "BioField",      depth: "L3", pos: { x: 314, y: 298 } },
+  { id: "summary", name: "SummaryCard",   depth: "L2", pos: { x: 524, y: 194 } },
+  { id: "badge",   name: "StatusBadge",   depth: "L3", pos: { x: 524, y: 298 } },
+];
+
+const STEPS = [
+  {
+    phase: "DFS Start", phaseCls: "phase-descend", active: "route", color: "#1a73e8", edge: null,
+    stack: ["ProfileRoute"],
+    title: "1. Enter ProfileRoute (L0)",
+    desc: "Start DFS at the Route entry point. Check ObservableObject ownership and values/closures passed into ProfileScreen.",
+    st: { route:"checking", screen:"pending", form:"pending", name:"pending", bio:"pending", summary:"pending", badge:"pending" },
+    bioSub: "Owns draft + if-branch",
+  },
+  {
+    phase: "DFS Descent (L0 -> L1)", phaseCls: "phase-descend", active: "screen", color: "#1a73e8", edge: "e-r-s",
+    stack: ["ProfileRoute", "ProfileScreen"],
+    title: "2. Descend to ProfileScreen (L1)",
+    desc: "ProfileRoute passes initial checks (Visited, not yet Verified). Descend to its child view ProfileScreen.",
+    st: { route:"visited", screen:"checking", form:"pending", name:"pending", bio:"pending", summary:"pending", badge:"pending" },
+    bioSub: "Owns draft + if-branch",
+  },
+  {
+    phase: "DFS Descent (L1 -> L2)", phaseCls: "phase-descend", active: "form", color: "#1a73e8", edge: "e-s-f",
+    stack: ["ProfileRoute", "ProfileScreen", "FormSection"],
+    title: "3. Go Deep Left -> FormSection (L2)",
+    desc: "SummaryCard (L2 sibling) stays PENDING. Depth-first explores the entire FormSection subtree before moving right.",
+    st: { route:"visited", screen:"visited", form:"checking", name:"pending", bio:"pending", summary:"pending", badge:"pending" },
+    bioSub: "Owns draft + if-branch",
+  },
+  {
+    phase: "Leaf Verified (L3)", phaseCls: "phase-verify", active: "name", color: "#1e8e3e", edge: "e-f-n",
+    stack: ["ProfileRoute", "ProfileScreen", "FormSection", "NameField"],
+    title: "4. Deepest Leaf NameField (L3) Passes",
+    desc: "NameField has no children and passes all checks (clean @Binding, private @FocusState). Mark NameField VERIFIED immediately.",
+    st: { route:"visited", screen:"visited", form:"visited", name:"verified", bio:"pending", summary:"pending", badge:"pending" },
+    bioSub: "Owns draft + if-branch",
+  },
+  {
+    phase: "Leaf Sibling (L3)", phaseCls: "phase-descend", active: "bio", color: "#1a73e8", edge: "e-f-b",
+    stack: ["ProfileRoute", "ProfileScreen", "FormSection", "BioField"],
+    title: "5. Advance to Next Leaf BioField (L3)",
+    desc: "Return to FormSection and descend to its second leaf, BioField. SummaryCard at L2 is still untouched.",
+    st: { route:"visited", screen:"visited", form:"visited", name:"verified", bio:"checking", summary:"pending", badge:"pending" },
+    bioSub: "Inspecting @State & if-branch...",
+  },
+  {
+    phase: "Edit Found (L3)", phaseCls: "phase-edit", active: "bio", color: "#d93025", edge: null, editStep: true,
+    stack: ["ProfileRoute", "ProfileScreen", "FormSection", "BioField (EDITED)"],
+    title: "6. Edit BioField: Hoist Shared Draft",
+    desc: "BioField held draft state that SummaryCard also reads, and used an if-branch that destroyed @State. Hoist draft up and switch to opacity + @Binding.",
+    st: { route:"visited", screen:"visited", form:"visited", name:"verified", bio:"edited", summary:"pending", badge:"pending" },
+    bioSub: "Edited! Hoisted draft -> L1",
+  },
+  {
+    phase: "Backtrack (L3 -> L2)", phaseCls: "phase-backtrack", active: "form", color: "#e37400", edge: "e-back-b-f", backStep: true,
+    stack: ["ProfileRoute", "ProfileScreen", "FormSection (REOPENED)"],
+    title: "7. Climb Back to Parent FormSection (L2)",
+    desc: "Any edit reopens affected checklist items on the parent. Update FormSection's init labels and @Binding forwarding to BioField.",
+    st: { route:"visited", screen:"visited", form:"reopened", name:"verified", bio:"edited", summary:"pending", badge:"pending" },
+    bioSub: "Waiting for parent re-check",
+  },
+  {
+    phase: "Hoist Stop (L2 -> L1)", phaseCls: "phase-backtrack", active: "screen", color: "#e37400", edge: "e-back-f-s", backStep: true,
+    stack: ["ProfileRoute", "ProfileScreen (NEW OWNER)"],
+    title: "8. Stop at Lowest Common Parent (L1)",
+    desc: "Hoisted draft belongs in ProfileScreen (nearest parent of FormSection and SummaryCard). ProfileRoute is unaffected, so backtracking stops at L1.",
+    st: { route:"visited", screen:"reopened", form:"reopened", name:"verified", bio:"edited", summary:"pending", badge:"pending" },
+    bioSub: "New owner verified at L1",
+  },
+  {
+    phase: "Re-Verify Left Subtree", phaseCls: "phase-verify", active: "form", color: "#1e8e3e", edge: "e-f-b",
+    stack: ["ProfileRoute", "ProfileScreen", "FormSection (VERIFIED)"],
+    title: "9. Re-Descend & Verify FormSection (L2)",
+    desc: "ProfileScreen -> FormSection -> BioField matches the latest edit. With NameField and BioField both verified, FormSection becomes VERIFIED.",
+    st: { route:"visited", screen:"visited", form:"verified", name:"verified", bio:"verified", summary:"pending", badge:"pending" },
+    bioSub: "Verified against latest code",
+  },
+  {
+    phase: "Right Subtree (Shared)", phaseCls: "phase-descend", active: "summary", color: "#1a73e8", edge: "e-s-sum",
+    stack: ["ProfileRoute", "ProfileScreen", "SummaryCard"],
+    title: "10. Now Visit L2 Sibling SummaryCard",
+    desc: "Only after the left subtree is 100% green do we visit SummaryCard. Reuse shared body checks once, but verify this caller's hoisted draft @ViewBuilder slot.",
+    st: { route:"visited", screen:"visited", form:"verified", name:"verified", bio:"verified", summary:"checking", badge:"pending" },
+    bioSub: "Verified against latest code",
+  },
+  {
+    phase: "Deepest Right Leaf (L3)", phaseCls: "phase-verify", active: "badge", color: "#1e8e3e", edge: "e-sum-st", doneStep: true,
+    stack: ["ProfileRoute", "ProfileScreen", "SummaryCard", "StatusBadge"],
+    title: "11. Verify StatusBadge (L3) -> SummaryCard",
+    desc: "Descend into SummaryCard's leaf StatusBadge. Pure display view passes -> StatusBadge and SummaryCard become VERIFIED.",
+    st: { route:"visited", screen:"visited", form:"verified", name:"verified", bio:"verified", summary:"verified", badge:"verified" },
+    bioSub: "Verified against latest code",
+  },
+  {
+    phase: "Complete & Runtime Proof", phaseCls: "phase-verify", active: "route", color: "#1e8e3e", edge: null, doneStep: true,
+    stack: ["ProfileRoute (ALL 7 VERIFIED + P-05)"],
+    title: "12. Bubble Up to Route + Simulator Proof",
+    desc: "All L2/L3 subtrees passed after the last edit -> ProfileScreen and ProfileRoute turn VERIFIED. Confirm initial state, edits, and navigation on Simulator/device.",
+    st: { route:"verified", screen:"verified", form:"verified", name:"verified", bio:"verified", summary:"verified", badge:"verified" },
+    bioSub: "Verified + Runtime proven",
+  },
+];
+
+const params = new URLSearchParams(window.location.search);
+const isStatic = params.get("static") === "1";
+const initialStep = Math.max(0, Math.min(STEPS.length - 1, Number(params.get("step") || 0)));
+
+if (isStatic) {
+  document.body.classList.remove("interactive-mode");
+  document.body.classList.add("static-mode");
+}
+
+let stepIdx = initialStep;
+let playing = !isStatic;
+const speeds = [1.0, 1.5, 0.7];
+let speedIdx = 0;
+let timer = null;
+
+const timelineEl = document.getElementById("timeline");
+STEPS.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "dot-btn mono" + (s.editStep ? " edit-step" : "") + (s.backStep ? " back-step" : "") + (s.doneStep ? " done-step" : "");
+  b.textContent = String(i + 1);
+  b.addEventListener("click", () => { stepIdx = i; render(); restartTimer(); });
+  timelineEl.appendChild(b);
+});
+
+function setEdge(id, mode) {
+  const el = document.getElementById(id);
+  el.classList.remove("edge-flow");
+  if (mode === "blue") {
+    el.setAttribute("stroke", "#1a73e8"); el.setAttribute("stroke-width", "3");
+    el.setAttribute("opacity", "1"); el.setAttribute("marker-end", "url(#arr-blue)");
+    el.classList.add("edge-flow");
+  } else if (mode === "amber") {
+    el.setAttribute("stroke", "#e37400"); el.setAttribute("stroke-width", "3");
+    el.setAttribute("opacity", "1"); el.setAttribute("marker-end", "url(#arr-amber)");
+    el.classList.add("edge-flow");
+  } else if (mode === "green") {
+    el.setAttribute("stroke", "#1e8e3e"); el.setAttribute("stroke-width", "2.4");
+    el.setAttribute("opacity", "0.85"); el.setAttribute("marker-end", "url(#arr-green)");
+  } else if (id.startsWith("e-back")) {
+    el.setAttribute("stroke", "#e37400"); el.setAttribute("stroke-width", "2");
+    el.setAttribute("opacity", "0.14"); el.setAttribute("marker-end", "url(#arr-amber)");
+  } else {
+    el.setAttribute("stroke", "#bdc1c6"); el.setAttribute("stroke-width", "2.1");
+    el.setAttribute("opacity", "1"); el.setAttribute("marker-end", "url(#arr-gray)");
+  }
+}
+
+function render() {
+  const s = STEPS[stepIdx];
+  const activeMeta = NODES.find((n) => n.id === s.active);
+  document.getElementById("phasePill").textContent = s.phase;
+  document.getElementById("phasePill").className = "phase-pill " + s.phaseCls;
+  document.getElementById("stepCounter").textContent = `Step ${stepIdx + 1} / ${STEPS.length}`;
+  document.getElementById("depthTag").textContent = `Depth ${activeMeta.depth}`;
+  document.getElementById("actionTitle").textContent = s.title;
+  document.getElementById("actionDesc").textContent = s.desc;
+  document.getElementById("bioSub").textContent = s.bioSub;
+
+  const stackEl = document.getElementById("stackStrip");
+  stackEl.innerHTML = "";
+  s.stack.forEach((label, idx) => {
+    if (idx > 0) {
+      const sep = document.createElement("span");
+      sep.className = "stack-sep";
+      sep.textContent = "->";
+      stackEl.appendChild(sep);
+    }
+    const chip = document.createElement("span");
+    chip.className = "stack-chip" + (idx === s.stack.length - 1 ? " top" : "");
+    chip.textContent = label;
+    stackEl.appendChild(chip);
+  });
+
+  const done = s.st.route === "verified";
+  setEdge("e-r-s",    done ? "green" : (s.edge === "e-r-s" ? "blue" : "idle"));
+  setEdge("e-s-f",    done || s.st.form === "verified" ? "green" : (s.edge === "e-s-f" ? "blue" : "idle"));
+  setEdge("e-s-sum",  done || s.st.summary === "verified" ? "green" : (s.edge === "e-s-sum" ? "blue" : "idle"));
+  setEdge("e-f-n",    done || s.st.name === "verified" ? (s.edge === "e-f-n" ? "blue" : "green") : (s.edge === "e-f-n" ? "blue" : "idle"));
+  setEdge("e-f-b",    done || s.st.bio === "verified" ? (s.edge === "e-f-b" ? "blue" : "green") : (s.edge === "e-f-b" ? "blue" : "idle"));
+  setEdge("e-sum-st", done || s.st.badge === "verified" ? (s.edge === "e-sum-st" ? "blue" : "green") : (s.edge === "e-sum-st" ? "blue" : "idle"));
+  setEdge("e-back-b-f", s.edge === "e-back-b-f" ? "amber" : "idle");
+  setEdge("e-back-f-s", s.edge === "e-back-f-s" ? "amber" : "idle");
+  document.getElementById("pill-back-bf").style.opacity = s.edge === "e-back-b-f" ? "1" : "0.18";
+  document.getElementById("pill-back-fs").style.opacity = s.edge === "e-back-f-s" ? "1" : "0.18";
+
+  const listEl = document.getElementById("checklistBox");
+  listEl.innerHTML = "";
+  let verifiedCount = 0;
+
+  NODES.forEach((n) => {
+    const stateKey = s.st[n.id];
+    if (stateKey === "verified") verifiedCount++;
+    const st = STATUS[stateKey];
+    const rect = document.getElementById("rect-" + n.id);
+    rect.setAttribute("fill", st.bg);
+    rect.setAttribute("stroke", st.stroke);
+    rect.setAttribute("stroke-width", s.active === n.id ? "2.8" : "1.8");
+    rect.classList.remove("glow-blue", "glow-amber", "glow-red", "glow-green");
+    if (s.active === n.id) {
+      if (stateKey === "edited") rect.classList.add("glow-red");
+      else if (stateKey === "reopened") rect.classList.add("glow-amber");
+      else if (stateKey === "verified") rect.classList.add("glow-green");
+      else rect.classList.add("glow-blue");
+    }
+    document.getElementById("bg-" + n.id).setAttribute("fill", st.bBg);
+    const tx = document.getElementById("tx-" + n.id);
+    tx.setAttribute("fill", st.bTx);
+    tx.textContent = st.label;
+
+    const row = document.createElement("div");
+    row.className = "chk-row" + (s.active === n.id ? " current" : "");
+    row.innerHTML = `<div class="chk-left"><span class="depth-tag mono">${n.depth}</span><span class="chk-name">${n.name}</span></div><span class="chk-badge ${st.cls}">${st.label}</span>`;
+    listEl.appendChild(row);
+  });
+
+  document.getElementById("verifiedCount").textContent = `${verifiedCount} / ${NODES.length} Verified`;
+
+  const cursor = document.getElementById("cursorGroup");
+  cursor.setAttribute("transform", `translate(${activeMeta.pos.x}, ${activeMeta.pos.y})`);
+  document.getElementById("cursorDot").setAttribute("fill", s.color);
+  document.getElementById("cursorRing").setAttribute("stroke", s.color);
+
+  Array.from(timelineEl.children).forEach((btn, i) => btn.classList.toggle("active", i === stepIdx));
+}
+
+function restartTimer() {
+  if (timer) clearInterval(timer);
+  if (!playing) return;
+  timer = setInterval(() => {
+    stepIdx = (stepIdx + 1) % STEPS.length;
+    render();
+  }, Math.round(2500 / speeds[speedIdx]));
+}
+
+if (!isStatic) {
+  document.getElementById("playBtn").addEventListener("click", () => {
+    playing = !playing;
+    document.getElementById("playBtn").textContent = playing ? "Pause" : "Play";
+    restartTimer();
+  });
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    stepIdx = (stepIdx - 1 + STEPS.length) % STEPS.length;
+    render();
+    restartTimer();
+  });
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    stepIdx = (stepIdx + 1) % STEPS.length;
+    render();
+    restartTimer();
+  });
+  document.getElementById("speedBtn").addEventListener("click", () => {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    document.getElementById("speedBtn").textContent = speeds[speedIdx].toFixed(1) + "x";
+    restartTimer();
+  });
+}
+
+render();
+restartTimer();
+
 window.addEventListener("load", () => {
   const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
   document.documentElement.setAttribute("data-height", String(h));

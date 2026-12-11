@@ -2,7 +2,9 @@
 
 **각 대상 `Route`에서 시작해 하위 뷰 생성 관계를 따라 깊이 우선(DFS)으로 `View` 타입을 하나씩 점검하고, 수정한 뷰가 있으면 부모 호출부부터 다시 확인합니다.** 호출 그래프 시각화가 필요하면 [UI DFS 분석 도구](../../tools/ui-dfs/README.md)로 인터랙티브 리포트를 생성합니다.
 
-![SwiftUI DFS 뷰 점검 루프와 상태 정체성 경계](images/swiftui-dfs-refactoring-loop.png)
+![SwiftUI 4단계 DFS 뷰 점검 루프 애니메이션](images/swiftui-dfs-refactoring-loop.gif)
+
+단계별 일시정지나 수동 이동이 필요하면 원본 [swiftui-dfs-refactoring-loop.html](images/swiftui-dfs-refactoring-loop.html)을 브라우저에서 열어 확인할 수 있습니다.
 
 ## 1. 점검 단위와 시작점
 
