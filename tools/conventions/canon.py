@@ -5,6 +5,7 @@ build.py(HTML과 검사)와 sync_agents.py(AGENTS.md 동기화)가 같은 파서
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -123,9 +124,16 @@ def check_writing(document: Document) -> None:
             check_single_sentence(cell, location)
 
 
-def check_internal_links(file_path: Path, display_path: str, base_root: Path = ROOT) -> None:
-    """문서 안의 상대 경로 링크가 실제 파일을 가리키는지 검사합니다."""
-    markdown = file_path.read_text(encoding="utf-8")
+def find_broken_internal_links(
+    markdown: str,
+    file_path: Path,
+    display_path: str,
+    base_root: Path = ROOT,
+) -> list[str]:
+    """문서 안의 상대 경로 링크 중 없는 대상을 찾아 오류 메시지 목록으로 반환합니다."""
+    errors: list[str] = []
+    logical_base = Path(os.path.abspath(base_root))
+    logical_parent = Path(os.path.abspath(file_path)).parent
     in_fence = False
     for number, line in enumerate(markdown.splitlines(), start=1):
         if line.lstrip().startswith("```"):
@@ -133,20 +141,39 @@ def check_internal_links(file_path: Path, display_path: str, base_root: Path = R
             continue
         if in_fence:
             continue
-        for match in GENERAL_LINK.finditer(line):
+        searchable = INLINE_CODE.sub("", line)
+        for match in GENERAL_LINK.finditer(searchable):
             href = match.group(1)
             if re.match(r"^[a-z]+:", href) or href.startswith("#"):
                 continue
             raw_path, _, _ = href.partition("#")
             if not raw_path:
                 continue
-            resolved = (file_path.parent / raw_path).resolve()
+            target = Path(os.path.abspath(logical_parent / raw_path))
             try:
-                resolved.relative_to(base_root.resolve())
+                target.relative_to(logical_base)
             except ValueError:
                 continue
-            if not resolved.exists():
-                raise ConventionError(f"{display_path}:{number}: 없는 문서를 링크합니다: {raw_path}")
+            if not target.exists():
+                errors.append(f"{display_path}:{number}: 없는 문서를 링크합니다: {raw_path}")
+    return errors
+
+
+def check_internal_links(file_path: Path, display_path: str, base_root: Path = ROOT) -> None:
+    """문서 안의 상대 경로 링크가 실제 파일을 가리키는지 검사합니다."""
+    markdown = file_path.read_text(encoding="utf-8")
+    errors = find_broken_internal_links(markdown, file_path, display_path, base_root=base_root)
+    if errors:
+        raise ConventionError(errors[0])
+
+
+def resolve_canon_root(workspace: Path | None, canon_root: Path = ROOT) -> Path:
+    """작업 공간 안에 canon이 마운트돼 있으면 논리 경로를 유지하고, 아니면 canon 원본 경로를 씁니다."""
+    if workspace is not None:
+        candidate = Path(os.path.abspath(workspace / canon_root.name))
+        if candidate.exists() and os.path.samefile(candidate, canon_root):
+            return candidate
+    return Path(os.path.abspath(canon_root))
 
 
 def read_markdown_document(file_path: Path, display_path: str, group: str) -> Document:
