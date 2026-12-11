@@ -14,10 +14,7 @@ import re
 from pathlib import Path, PurePosixPath
 
 from canon import (
-    CONVENTIONS_DIR,
     DEFAULT_ROUTING_FILE,
-    DOCS_INDEX_FILE,
-    PRINCIPLES_FILE,
     ROOT,
     SCOPES,
     ConventionError,
@@ -26,12 +23,14 @@ from canon import (
     Route,
     Rule,
     check_writing,
+    find_broken_internal_links,
     read_docs_index,
     read_documents,
     read_guides,
     read_principles,
     read_routing,
     read_rules,
+    resolve_canon_root,
     resolve_doc_path,
     validate_scope_list,
 )
@@ -59,7 +58,7 @@ def rewrite_links(
         if re.match(r"^[a-z]+:", href) or href.startswith("#"):
             return match.group(0)
         path, _, fragment = href.partition("#")
-        target = (source_file.parent / path).resolve()
+        target = Path(os.path.abspath(source_file.parent / path))
         if terms_override is not None and target.name == "terms.template.md":
             target = terms_override
         link = relative_link(agents_path, target)
@@ -77,10 +76,11 @@ def render_principles_block(
     principles: list[Principle],
     routes: list[Route],
     canon_title: str = "Canon",
+    canon_root: Path = ROOT,
 ) -> str:
     """한 AGENTS.md에 넣을 L0 공통 설계 원칙과 L1 작업별 필독 문서 표를 만듭니다."""
-    principles_link = relative_link(agents_path, PRINCIPLES_FILE)
-    docs_index_link = relative_link(agents_path, DOCS_INDEX_FILE)
+    principles_link = relative_link(agents_path, canon_root / "principles" / "README.md")
+    docs_index_link = relative_link(agents_path, canon_root / "README.md")
     lines = [
         PRINCIPLES_START,
         "<!-- sync_agents.py가 principles와 routing.json에서 만듭니다. 이 구간을 직접 고치지 않습니다. -->",
@@ -120,7 +120,7 @@ def render_principles_block(
         for route, matching_docs in matched_routes:
             principle_refs = ", ".join(route.principles)
             doc_links = ", ".join(
-                f"[{doc.title}]({relative_link(agents_path, resolve_doc_path(doc.path, workspace=workspace))})"
+                f"[{doc.title}]({relative_link(agents_path, resolve_doc_path(doc.path, workspace=workspace, canon_root=canon_root))})"
                 for doc in matching_docs
             )
             lines.append(f"| {route.when} | {principle_refs} | {doc_links} |")
@@ -139,9 +139,11 @@ def render_conventions_block(
     canon_title: str = "Canon",
     terms_override: Path | None = None,
     writing_skill: tuple[str, Path] | None = None,
+    canon_root: Path = ROOT,
 ) -> str:
     """한 AGENTS.md에 넣을 개발 컨벤션 절을 만듭니다."""
-    source_link = relative_link(agents_path, CONVENTIONS_DIR / "README.md")
+    conventions_dir = canon_root / "conventions"
+    source_link = relative_link(agents_path, conventions_dir / "README.md")
     lines = [
         START,
         "<!-- sync_agents.py가 conventions/rules에서 만듭니다. 이 구간을 직접 고치지 않습니다. -->",
@@ -162,12 +164,12 @@ def render_conventions_block(
         ]
         if not selected:
             continue
-        document_link = relative_link(agents_path, CONVENTIONS_DIR / document.path)
+        document_link = relative_link(agents_path, conventions_dir / document.path)
         lines += ["", f"### [{document.title}]({document_link})", ""]
         for rule in selected:
             text = rewrite_links(
                 rule.text,
-                CONVENTIONS_DIR / rule.document.path,
+                conventions_dir / rule.document.path,
                 agents_path,
                 terms_override=terms_override,
             )
@@ -235,7 +237,8 @@ def sync(
     principles = read_principles()
     read_docs_index()
     read_guides()
-    routes = read_routing(principles, routing_file=routing_file, workspace=workspace)
+    canon_root = resolve_canon_root(workspace)
+    routes = read_routing(principles, routing_file=routing_file, workspace=workspace, canon_root=canon_root)
 
     known_routing_scopes = {scope for route in routes for scope in route.scopes}
     canon_title = targets_config.get("canonTitle", "Canon")
@@ -245,6 +248,7 @@ def sync(
     targets = select_targets(raw_targets, only or [])
 
     changed: list[str] = []
+    broken_links: list[str] = []
     for target in targets:
         target_name = target["agents"]
         target_scopes = set(target["scopes"])
@@ -287,6 +291,7 @@ def sync(
                 canon_title=canon_title,
                 terms_override=terms_override,
                 writing_skill=writing_skill,
+                canon_root=canon_root,
             )
 
         principles_block = render_principles_block(
@@ -298,12 +303,19 @@ def sync(
             principles=principles,
             routes=routes,
             canon_title=canon_title,
+            canon_root=canon_root,
         )
         updated = apply_blocks(current, principles_block, conventions_block)
         if updated != current:
             changed.append(target_name)
             if not check_only:
                 agents_path.write_text(updated, encoding="utf-8")
+        text_to_verify = current if check_only else updated
+        broken_links.extend(
+            find_broken_internal_links(text_to_verify, agents_path, target_name, base_root=workspace)
+        )
+    if broken_links:
+        raise ConventionError("깨진 문서 링크가 있습니다:\n  " + "\n  ".join(broken_links))
     return changed
 
 

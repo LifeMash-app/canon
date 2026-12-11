@@ -133,6 +133,66 @@ class CanonValidationTest(unittest.TestCase):
             self.assertIn("프로젝트 용어 사전", html)
             self.assertNotIn("__CONVENTIONS_DATA__", html)
 
+    def test_동기화_검사는_AGENTS_수기_본문의_깨진_상대_링크를_잡아낸다(self) -> None:
+        # 준비: 인라인 코드 예시와 실제 깨진 링크가 섞인 AGENTS.md를 만든다
+        with tempfile.TemporaryDirectory(prefix="canon-link-test-") as tmp:
+            workspace = Path(tmp)
+            (workspace / "service").mkdir()
+            agents_file = workspace / "service" / "AGENTS.md"
+            agents_file.write_text(
+                "# Service\n\n"
+                "- 예시는 `[문서](docs/example-only.md)`처럼 적습니다.\n"
+                "- 실제 깨진 링크: [없는 문서](docs/missing.md)\n",
+                encoding="utf-8",
+            )
+            targets_config = {
+                "canonTitle": "Canon",
+                "targets": [
+                    {
+                        "agents": "service/AGENTS.md",
+                        "scopes": ["전체"],
+                        "routingScopes": [],
+                        "includeConventions": False,
+                    }
+                ],
+            }
+
+            # 실행과 검증: 깨진 링크만 오류로 보고하고 인라인 코드 예시는 무시한다
+            with self.assertRaises(canon.ConventionError) as context:
+                sync_agents.sync(workspace, targets_config, check_only=True)
+            self.assertIn("service/AGENTS.md:4: 없는 문서를 링크합니다: docs/missing.md", str(context.exception))
+            self.assertNotIn("example-only.md", str(context.exception))
+
+    def test_심볼릭_링크_작업공간에서도_canon_상대_경로를_유지한다(self) -> None:
+        # 준비: 임시 작업 공간에 canon을 심볼릭 링크로 마운트하고 대상 AGENTS.md를 만든다
+        with tempfile.TemporaryDirectory(prefix="canon-symlink-ws-") as tmp:
+            workspace = Path(tmp)
+            (workspace / canon.ROOT.name).symlink_to(canon.ROOT)
+            (workspace / "service").mkdir()
+            agents_file = workspace / "service" / "AGENTS.md"
+            agents_file.write_text("# Service\n", encoding="utf-8")
+            targets_config = {
+                "canonTitle": "Canon",
+                "targets": [
+                    {
+                        "agents": "service/AGENTS.md",
+                        "scopes": ["전체"],
+                        "routingScopes": [],
+                        "includeConventions": True,
+                    }
+                ],
+            }
+
+            # 실행: 동기화 후 재검사한다
+            sync_agents.sync(workspace, targets_config)
+            second_changed = sync_agents.sync(workspace, targets_config, check_only=True)
+            rendered = agents_file.read_text(encoding="utf-8")
+
+            # 검증: 논리 작업 공간 기준의 상대 경로(../canon/...)로 생성되고 링크 검사를 통과한다
+            self.assertEqual([], second_changed)
+            self.assertIn(f"../{canon.ROOT.name}/principles/README.md", rendered)
+            self.assertIn(f"../{canon.ROOT.name}/conventions/README.md", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()
