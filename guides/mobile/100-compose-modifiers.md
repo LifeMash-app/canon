@@ -138,6 +138,8 @@ fun FullWidthBanner(
 
 - **크기 제약 순서(`width`와 `fillMaxWidth`)**<br>부모가 `0..320.dp`를 허용할 때 `Modifier.width(200.dp).fillMaxWidth()`는 앞에서 200.dp로 고정되어 200.dp가 되지만, `Modifier.fillMaxWidth().width(200.dp)`는 먼저 320.dp로 고정되어 뒤의 `width(200.dp)`가 너비를 줄이지 못합니다.
 - **클릭 영역 순서(`clickable`과 `padding`)**<br>`Modifier.clickable(onClick = onClick).padding(16.dp)`는 16.dp 패딩까지 클릭 영역에 포함하고, `Modifier.padding(16.dp).clickable(onClick = onClick)`는 패딩 안쪽만 클릭 영역으로 둡니다. 실제 터치 판정에는 최소 터치 영역 보정과 주변 요소도 영향을 주므로 기기에서 함께 확인합니다.
+- **배경과 리플 클리핑 순서(`background` → `clip` → `clickable`)**<br>리플은 테마 기본값으로 켜 두고, 불투명 배경 뒤에 형태 클리핑과 클릭을 붙여 리플이 배경 위에 그려지면서 모서리 밖으로 삐져나오지 않게 합니다. 어두운 배경 버튼은 `LocalContentColor`를 밝은 전경색으로 맞춰 밝은 리플 대비를 확보합니다.
+- **리플 유지와 무리플 구분**<br>버튼과 칩, 카드, 원형 아이콘, 풀폭 리스트 행은 형태 클리핑된 리플을 유지합니다. 반면 게시글 본문, 인라인 숫자와 핸들, 원형 아바타 트레이, 배경 딤, 별도 프레스 모션이 있는 요소처럼 사각형 리플이 어색한 UI는 리플을 명시적으로 끕니다. 화면 코드에서 날것의 `Modifier.clickable`을 직접 호출하지 않고 디자인 시스템의 클릭 확장 함수나 공통 버튼으로 의도를 드러냅니다.
 - **배경 페인트 순서(`background`와 `padding`)**<br>`Modifier.background(color).padding(16.dp)`는 패딩 영역까지 배경을 칠하고, `Modifier.padding(16.dp).background(color)`는 바깥 16.dp를 비워 두고 안쪽만 칠합니다. `padding()` 자체에 외부 여백과 내부 여백 구분이 따로 있지 않고, 다른 Modifier와의 상대 순서로 역할이 결정됩니다.
 - **내부 체인 결합 시 호출자 체인을 앞에 유지함**<br>`modifier.padding(...)`이나 `modifier.then(internalModifier)`로 호출자 체인을 앞에 두고, `Modifier.padding(...).then(modifier)`처럼 순서를 뒤집지 않습니다.
 
