@@ -106,11 +106,55 @@ class ItemCommandBoundary(
 }
 ```
 
-- **쓰기 동작을 콜드 Flow 수집 부수효과로 옮기지 않음**<br>화면 회전이나 재수집 시 같은 쓰기 요청이 반복 실행될 수 있으므로, 변경 요청은 사용자 동작에서 `suspend` 명령으로만 호출합니다.
+- **읽기 스트림의 수집 부수효과에 쓰기 동작을 숨기지 않음**<br>화면 회전이나 재수집 시 같은 쓰기 요청이 반복 실행될 수 있으므로, 변경 요청은 사용자 확인 동작에서 명시적인 `suspend` 명령이나 4절의 단발 실행 Flow로만 시작합니다.
 - **명령 경계에서 멱등성 키, 계정 일치, 불명확한 결과 재조회를 보장함**<br>요청이 시작된 계정 ID가 현재 활성 계정과 다르면 결과를 적용하지 않고, 네트워크 응답이 유실되면 같은 `Idempotency-Key`로 저장 결과를 다시 확인합니다.
 - **쓰기 결과는 UI 사본을 직접 고치지 않고 원본 저장소를 갱신함**<br>원본 저장소가 바뀌면 1절의 읽기 스트림이 새 상태를 자동으로 발행합니다.
 
-## 4. 장기 실행 흐름과 동시성 정책
+## 4. 단일 화면 유한 실행 흐름과 동시성 선택 사다리
+
+**동시성 제어는 화면 스코프 콜드 `Flow`에서 시작하고, 아래 단계로 해결되지 않을 때만 다음 단계로 올라갑니다.** 상태 최소화 기준과 추상화 감량 원칙은 [단순화와 상태 설계 지침](../design/000-simplification-and-state.md)을 따릅니다.
+
+| 단계 | 적용 상황 | 기본 구조 |
+| --- | --- | --- |
+| 1단계(기본값) | 이탈 시 취소해도 되는 단일 화면 유한 작업 | 콜드 `Flow` 수집, `viewModelScope`, 메인 스레드 `Idle` 가드 |
+| 2단계 | 겹치는 연속 입력의 순서 보장이나 이전 작업 취소 | `collectLatest`, `flatMapLatest`, `flatMapConcat`, `conflate` |
+| 3단계 | 화면 이탈과 앱 재시작을 넘어 생존해야 하는 전역 작업 | 근거가 입증된 경우에만 `appScope`와 영속 저장소 |
+
+```kotlin
+// 도메인 흐름: 수집이 곧 실행이고, 수집이 취소되면 재인증과 제출도 함께 취소됨
+fun withdraw(
+    account: AccountId,
+    reauthenticate: suspend () -> Proof,
+    submit: suspend (AccountId, Proof) -> WithdrawalResult,
+    clearSession: suspend () -> Unit,
+): Flow<WithdrawalState> = flow {
+    emit(WithdrawalState.Submitting)
+    when (val result = submit(account, reauthenticate())) {
+        WithdrawalResult.Completed -> {
+            clearSession()
+            emit(WithdrawalState.Done)
+        }
+        is WithdrawalResult.Failed -> emit(WithdrawalState.Idle(failed = result.reason))
+    }
+}
+
+// ViewModel: 화면 폼 상태, 중복 입력 방지, viewModelScope 수명만 담당함
+fun submit(account: AccountId?, proofInput: ProofInput) {
+    if (account == null || withdrawalState.value !is WithdrawalState.Idle || !form.value.consent) return
+    withdrawalState.value = WithdrawalState.Submitting
+    viewModelScope.launch {
+        source.withdraw(account, proofInput).collect { next ->
+            withdrawalState.value = next
+        }
+    }
+}
+```
+
+- **단일 화면 유한 작업에는 `Channel`, `SharedFlow`, 커스텀 실행기를 두지 않음**<br>메인 스레드에서 진입하는 제출 동작은 `Idle` 상태를 확인한 직후 `Submitting`으로 전이하고 `viewModelScope.launch` 안에서 콜드 `Flow`를 수집하는 구조로 중복 실행과 화면 이탈 취소를 함께 해결합니다.
+- **ViewModel과 도메인 흐름의 책임을 분리함**<br>입력 폼, 동의 여부, 중복 탭 방지, `combine`과 `SharingStarted.WhileSubscribed` 조합은 ViewModel이 맡고, 도메인 흐름은 재인증과 제출과 정리 같은 순수 절차만 맡습니다.
+- **커스텀 실행기 도입 전 단계 비교를 수행함**<br>1단계나 2단계로 풀 수 있는 작업에 별도 큐나 앱 전역 데몬을 두지 않으며, 3단계로 올릴 때는 화면 이탈 뒤에도 반드시 완료되어야 하는 사용자 근거를 먼저 확인합니다.
+
+## 5. 장기 실행 흐름과 동시성 정책
 
 **푸시 등록 동기화나 로컬 알림 스케줄러 같은 장기 실행 작업은 `CoroutineScope`를 주입받는 실행기 객체 대신 콜드 `Flow`로 선언하고, 앱 조립 경계 한곳의 수집(`collect` 또는 `stateIn`)이 시작과 취소를 제어합니다.**
 
@@ -118,7 +162,7 @@ class ItemCommandBoundary(
 - **동시 요청 겹침 정책과 코루틴 규범은 Kotlin 공통 가이드를 따름**<br>취소 후 전환(`flatMapLatest`), 직렬 실행(`Channel`), 단일 실행 합류(`SingleFlight`), 좁은 `Mutex` 허용 기준은 [이펙티브 코루틴 플로우 항목 7](../kotlin/000-effective-coroutines-flow.md#항목-7-동시-입력은-하나의-이벤트-흐름으로-합치고-mutex-대신-동시성-의도를-구조로-표현합니다)을 따릅니다.
 - **신규 `Mutex`와 `suspend` 문맥 `runCatching` 차단은 정적 분석 기준을 따름**<br>detekt `ForbiddenImport` 예외 경계는 [Kotlin 정적 분석 기준](../kotlin/100-static-analysis.md)을 따릅니다.
 
-## 5. 화면 요청 정책과 취소 경계
+## 6. 화면 요청 정책과 취소 경계
 
 **새로 시작한 조회만 화면에 결과를 반영하고, 페이지 추가와 쓰기는 같은 작업이 진행 중이면 중복 실행을 차단합니다.**
 
@@ -133,7 +177,7 @@ class ItemCommandBoundary(
 - **요청 교체 종료와 호출자 스코프 취소를 구분함**<br>새 검색어나 탭 전환으로 이전 조회가 교체된 종료와 화면 이탈로 인한 호출자 스코프 취소(`CancellationException`)를 작업 실행 경계에서 분리해 처리합니다.
 - **하위 경계가 취소 계약을 복원하므로 ViewModel에 방어 `ensureActive()`를 추가하지 않음**<br>하위 네트워크와 콜백 경계가 취소 시 `CancellationException`을 복원해 전파하고, ViewModel은 읽기 전용 `StateFlow`만 공개하며 `Route`(ViewModel을 연결해 상태와 콜백을 화면 UI에 넘기는 진입 뷰)가 생명주기에 맞춰 구독합니다.
 
-## 6. 검증 계약
+## 7. 검증 계약
 
 **아래 다섯 가지 계약은 도메인과 공유 Repository 단위 테스트에서 검증하며, 기기 백그라운드 실행이나 실제 서버 연동의 수락 검증을 대신하지 않습니다.**
 

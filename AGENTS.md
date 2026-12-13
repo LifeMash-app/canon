@@ -25,6 +25,7 @@
 
 | 작업 상황 | 관련 원칙 | 읽을 문서 |
 | --- | --- | --- |
+| 새 기능의 상태와 흐름을 설계하거나 복잡한 기존 코드를 리팩터링할 때 | P-01, P-03, P-04 | [단순화와 상태 설계 지침](guides/design/000-simplification-and-state.md) |
 | 상태 소유권, 비동기 흐름, 코루틴 수명, 실행 경계를 설계하거나 수정할 때 | P-01, P-02, P-03 | [백엔드 아키텍처와 실행 경계](guides/backend/000-architecture.md), [모바일 선언적 상태 흐름과 실행 경계](guides/mobile/000-state-and-effects.md), [이펙티브 코루틴 플로우](guides/kotlin/000-effective-coroutines-flow.md) |
 | Spring Boot 기능 패키지를 추가하거나 서버 코드, 트랜잭션, 통합 테스트를 작성할 때 | P-03, P-04, P-05 | [백엔드 아키텍처와 실행 경계](guides/backend/000-architecture.md), [백엔드 개발 컨벤션](guides/backend/100-conventions.md), [Kotlin 정적 분석 기준](guides/kotlin/100-static-analysis.md) |
 | Kotlin 함수 길이, 반환 타입, detekt 설정을 점검하거나 정적 검사 위반을 고칠 때 | P-04, P-05 | [Kotlin 정적 분석 기준](guides/kotlin/100-static-analysis.md) |
