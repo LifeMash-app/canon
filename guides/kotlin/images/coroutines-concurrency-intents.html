@@ -96,7 +96,7 @@ html, body {
     .c-blue { background: #e8f0fe; border: 1.5px solid #aecbfa; }
     .c-green { background: #e6f4ea; border: 1.5px solid #a8dab5; }
     .c-purple { background: #f3e8fd; border: 1.5px solid #d8b4fe; }
-    .c-amber { background: #fef7e0; border: 1.5px dashed #f9ab00; }
+    .c-amber { background: #fef7e0; border: 1.5px solid #f9ab00; }
 
     .i-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .i-title { font-size: 16px; font-weight: 800; color: #202124; }
@@ -164,14 +164,45 @@ html, body {
             <div class="eyebrow">Kotlin Coroutines &amp; Flow</div>
             <div class="title">4 Concurrency Intents: Structure Over Mutex</div>
           </div>
-          <div class="badge-pill mono">Pick Primitive by Overlap Policy</div>
+          <div class="badge-pill mono">Start Simple, Escalate by Intent</div>
         </div>
 
         <div class="grid-2x2">
+          <div class="intent-card c-amber">
+            <div class="i-head">
+              <div>
+                <div class="i-title">1. Single-Screen Action Guard</div>
+                <div class="i-sub">Default for view-scoped user actions</div>
+              </div>
+              <span class="tag tag-amber mono">viewModelScope</span>
+            </div>
+            <div class="mini-timeline">
+              <div class="t-row">
+                <span class="t-lbl mono">Tap #1</span>
+                <div class="t-track">
+                  <div class="t-axis"></div>
+                  <span class="t-bar b-amber" style="margin-left:4%;width:58%;">Submitting</span>
+                  <span class="t-bar b-green" style="margin-left:3%;width:32%;">Done / Idle</span>
+                </div>
+              </div>
+              <div class="t-row">
+                <span class="t-lbl mono">Tap #2</span>
+                <div class="t-track">
+                  <div class="t-axis"></div>
+                  <span class="t-bar b-wait" style="margin-left:20%;width:42%;">Ignored (Not Idle)</span>
+                </div>
+              </div>
+            </div>
+            <div class="i-use">
+              <span>Use for: Form submit, confirm save or delete</span>
+              <span class="mono" style="font-size:11px;color:#b06000;font-weight:700;">Idle Guard</span>
+            </div>
+          </div>
+
           <div class="intent-card c-blue">
             <div class="i-head">
               <div>
-                <div class="i-title">1. Cancel Previous &amp; Switch</div>
+                <div class="i-title">2. Cancel Previous &amp; Switch</div>
                 <div class="i-sub">Only the latest input matters</div>
               </div>
               <span class="tag tag-blue mono">collectLatest</span>
@@ -202,7 +233,7 @@ html, body {
           <div class="intent-card c-green">
             <div class="i-head">
               <div>
-                <div class="i-title">2. Strict FIFO Serialization</div>
+                <div class="i-title">3. Strict FIFO Serialization</div>
                 <div class="i-sub">Process every event in arrival order</div>
               </div>
               <span class="tag tag-green mono">Channel / collect</span>
@@ -229,14 +260,14 @@ html, body {
             </div>
             <div class="i-use">
               <span>Use for: Local reminder scheduling, ordered external events</span>
-              <span class="mono" style="font-size:11px;color:#0d652d;font-weight:700;">SerialRunner</span>
+              <span class="mono" style="font-size:11px;color:#0d652d;font-weight:700;">receiveAsFlow()</span>
             </div>
           </div>
 
           <div class="intent-card c-purple">
             <div class="i-head">
               <div>
-                <div class="i-title">3. Join In-Flight Work</div>
+                <div class="i-title">4. Join In-Flight Work</div>
                 <div class="i-sub">Deduplicate concurrent identical requests</div>
               </div>
               <span class="tag tag-purple mono">SingleFlight</span>
@@ -264,45 +295,14 @@ html, body {
               <span class="mono" style="font-size:11px;color:#6b21a8;font-weight:700;">No Hidden Scope</span>
             </div>
           </div>
-
-          <div class="intent-card c-amber">
-            <div class="i-head">
-              <div>
-                <div class="i-title">4. Narrow Mutex Boundary</div>
-                <div class="i-sub">Scope-less non-cancellable idempotent writes</div>
-              </div>
-              <span class="tag tag-amber mono">Allowlist Only</span>
-            </div>
-            <div class="mini-timeline">
-              <div class="t-row">
-                <span class="t-lbl mono">Write #1</span>
-                <div class="t-track">
-                  <div class="t-axis"></div>
-                  <span class="t-bar b-amber" style="margin-left:4%;width:42%;">Commit Key-1</span>
-                </div>
-              </div>
-              <div class="t-row">
-                <span class="t-lbl mono">Write #2</span>
-                <div class="t-track">
-                  <div class="t-axis"></div>
-                  <span class="t-bar b-wait" style="margin-left:18%;width:28%;">Wait Lock</span>
-                  <span class="t-bar b-amber" style="margin-left:2%;width:42%;">Commit Key-2</span>
-                </div>
-              </div>
-            </div>
-            <div class="i-use">
-              <span>Default blocked via detekt ForbiddenImport; allowlist narrow repos</span>
-              <span class="mono" style="font-size:11px;color:#b06000;font-weight:700;">Mutex</span>
-            </div>
-          </div>
         </div>
 
         <div class="legend">
           <div class="legend-items">
+            <span class="legend-item"><span class="swatch" style="background:#feefc3;border:1px solid #f9ab00;"></span> Guard Default</span>
             <span class="legend-item"><span class="swatch" style="background:#aecbfa;"></span> Replace</span>
             <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> Serialize</span>
             <span class="legend-item"><span class="swatch" style="background:#d8b4fe;"></span> Coalesce</span>
-            <span class="legend-item"><span class="swatch" style="background:#feefc3;border:1px dashed #f9ab00;"></span> Narrow Allowlist Only</span>
           </div>
           <div class="legend-right">
             <span class="mono">guides/kotlin/000-effective-coroutines-flow.md</span>
