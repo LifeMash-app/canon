@@ -2,6 +2,19 @@
   "description": "작업 상황과 범위에 따라 읽어야 할 L2 활성 규범 문서와 관련 L0 설계 원칙을 연결하는 기본 라우팅 인덱스입니다.",
   "routes": [
     {
+      "id": "simplification-and-state",
+      "when": "새 기능의 상태와 흐름을 설계하거나 복잡한 기존 코드를 리팩터링할 때",
+      "scopes": ["backend", "mobile", "kotlin"],
+      "principles": ["P-01", "P-03", "P-04"],
+      "docs": [
+        {
+          "title": "단순화와 상태 설계 지침",
+          "path": "guides/design/000-simplification-and-state.md",
+          "scopes": ["backend", "mobile", "kotlin"]
+        }
+      ]
+    },
+    {
       "id": "state-and-effects",
       "when": "상태 소유권, 비동기 흐름, 코루틴 수명, 실행 경계를 설계하거나 수정할 때",
       "scopes": ["backend", "mobile", "kotlin"],

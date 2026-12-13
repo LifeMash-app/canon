@@ -28,6 +28,7 @@ canon/
 │   ├── rules/                        # 이름, 테스트, 문체, 공통 정적 검사, 버전 규칙과 용어 템플릿
 │   └── guides/                       # 용어 등록, 규칙 변경, 릴리스 절차
 ├── guides/                           # 스택별 확장 가이드 (새 언어와 플랫폼 추가 시 이 아래에 확장)
+│   ├── design/                       # 요구사항 감량, 상태 최소화, 추상화 감량, 복잡도 해체 프로토콜
 │   ├── backend/                      # 모듈러 모놀리스 아키텍처, 실행 경계, Spring+PostgreSQL 컨벤션
 │   ├── mobile/                       # 선언적 상태 흐름, Compose/SwiftUI 리팩터링, 출시 안전 체크리스트
 │   └── kotlin/                       # 이펙티브 코루틴 플로우, Kotlin 정적 분석 기준과 다이어그램
@@ -49,6 +50,7 @@ canon/
 | [principles/README.md](principles/README.md) | 모든 프로젝트에 공통인 설계 공리 `P-01`~`P-06` (`L0`) |
 | [routing.json](routing.json) | 작업 상황별 필독 문서와 범위 매핑 (`L1`) |
 | [conventions/README.md](conventions/README.md) | 이름, 테스트, 문체, 정적 검사, 버전 규칙과 절차 (`L2`) |
+| [guides/design/000-simplification-and-state.md](guides/design/000-simplification-and-state.md) | 요구사항 감량, 상태 최소화, 추상화 감량, 복잡도 해체 프로토콜 (`L2`) |
 | [guides/backend/000-architecture.md](guides/backend/000-architecture.md) | 모듈러 모놀리스, 순수 도메인 경계, 트랜잭션, 확장, 무중단 DB 변경 (`L2`) |
 | [guides/backend/100-conventions.md](guides/backend/100-conventions.md) | Spring Boot와 PostgreSQL 백엔드 코드 배치, HTTP, SQL, 보안, 테스트 기준 (`L2`) |
 | [guides/mobile/000-state-and-effects.md](guides/mobile/000-state-and-effects.md) | 선언적 상태 흐름, 실행 경계, 장기 런타임, 동시 요청 정책 (`L2`) |
