@@ -61,6 +61,24 @@
       ]
     },
     {
+      "id": "backend-api-evolution",
+      "when": "HTTP API 경로와 계약을 변경하거나 기존 경로 폐기, 호환 심 제거, 최소 앱 버전 전환을 계획할 때",
+      "scopes": ["backend"],
+      "principles": ["P-02", "P-04", "P-06"],
+      "docs": [
+        {
+          "title": "HTTP API 진화와 폐기 기준",
+          "path": "guides/backend/200-api-evolution.md",
+          "scopes": ["backend"]
+        },
+        {
+          "title": "백엔드 개발 컨벤션",
+          "path": "guides/backend/100-conventions.md",
+          "scopes": ["backend"]
+        }
+      ]
+    },
+    {
       "id": "kotlin-static-analysis",
       "when": "Kotlin 함수 길이, 반환 타입, detekt 설정을 점검하거나 정적 검사 위반을 고칠 때",
       "scopes": ["backend", "mobile", "kotlin"],
