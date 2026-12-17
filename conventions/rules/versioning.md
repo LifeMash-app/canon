@@ -48,8 +48,9 @@
 
 ## 예외
 
-- **앱과 서버**<br>다른 저장소가 버전을 지정해 받지 않으므로 각 저장소의 릴리스 절차를 따릅니다.
+- **앱과 서버**<br>다른 저장소가 버전을 지정해 받지 않으므로 각 저장소의 릴리스 절차를 따르며, 공개 HTTP API의 버전 진화와 폐기는 [HTTP API 진화와 폐기 기준](../../guides/backend/200-api-evolution.md)을 따릅니다.
 
 ## 관련 문서
 
 - [라이브러리 릴리스하기](../guides/release-library.md)
+- [HTTP API 진화와 폐기 기준](../../guides/backend/200-api-evolution.md)
