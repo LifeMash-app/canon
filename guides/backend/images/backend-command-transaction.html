@@ -209,27 +209,27 @@ html, body {
           <div class="steps-grid">
             <div class="step-box">
               <div>
-                <div class="s-head"><span class="s-num">1</span><span class="tag tag-blue">Lifecycle Guard</span></div>
-                <div class="s-title">Sorted Lock &amp; Active Check</div>
-                <div class="s-desc">Sort and deduplicate target account IDs, acquire row locks in deterministic order, and verify accounts are still ACTIVE.</div>
+                <div class="s-head"><span class="s-num">1</span><span class="tag tag-blue">Lifecycle &amp; Access</span></div>
+                <div class="s-title">Sorted Lock &amp; Access Check</div>
+                <div class="s-desc">Sort and deduplicate target account IDs, acquire row locks in order, verify ACTIVE status, and check current access before replay or write.</div>
               </div>
-              <div class="s-foot mono">Prevents deadlocks &amp; withdrawal races</div>
+              <div class="s-foot mono">Prevents deadlocks &amp; stale replay</div>
             </div>
 
             <div class="step-box">
               <div>
-                <div class="s-head"><span class="s-num">2</span><span class="tag tag-purple">Idempotency</span></div>
-                <div class="s-title">Receipt Lookup</div>
-                <div class="s-desc">Check stored receipt for the client's Idempotency-Key. If already applied, return stored outcome metadata immediately.</div>
+                <div class="s-head"><span class="s-num">2</span><span class="tag tag-purple">Create / Side-Effect</span></div>
+                <div class="s-title">Single-Request Receipt Lookup</div>
+                <div class="s-desc">For keyed writes (UUID v4 Idempotency-Key): reject request hash mismatch with 409; replay original status &amp; snapshot if done. Overwrites skip this step.</div>
               </div>
-              <div class="s-foot mono">No duplicate writes on retry</div>
+              <div class="s-foot mono">No duplicate writes; preserve original status</div>
             </div>
 
             <div class="step-box pure">
               <div>
                 <div class="s-head"><span class="s-num">3</span><span class="tag tag-green">Pure Domain</span></div>
                 <div class="s-title">Policy &amp; Revision Check</div>
-                <div class="s-desc">Only for new commands: evaluate ownership, permissions, and expected revision using locked facts and explicit Instant.</div>
+                <div class="s-desc">For new commands: evaluate domain invariants and expected revision. Reject 4xx input/auth errors without recording a receipt.</div>
               </div>
               <div class="s-foot mono">Stateless &amp; deterministic</div>
             </div>
@@ -237,8 +237,8 @@ html, body {
             <div class="step-box commit">
               <div>
                 <div class="s-head"><span class="s-num">4</span><span class="tag" style="background:#3c4043;color:#ceead6;">Atomic Commit</span></div>
-                <div class="s-title">Write Data + Receipt</div>
-                <div class="s-desc">Persist the domain mutation and its idempotency receipt in the exact same DB commit so outcomes never diverge.</div>
+                <div class="s-title">Write Data (+ Receipt)</div>
+                <div class="s-desc">Persist domain mutation and receipt (for creation/side-effect writes only) in one DB commit. Natural overwrites commit state only.</div>
               </div>
               <div class="s-foot mono">Single PostgreSQL commit</div>
             </div>
