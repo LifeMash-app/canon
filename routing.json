@@ -39,7 +39,7 @@
     },
     {
       "id": "backend-implementation",
-      "when": "Spring Boot 기능 패키지를 추가하거나 서버 코드, 트랜잭션, 통합 테스트를 작성할 때",
+      "when": "Kotlin 백엔드 기능 패키지를 추가하거나 서버 코드, 트랜잭션, 통합 테스트를 작성할 때",
       "scopes": ["backend"],
       "principles": ["P-03", "P-04", "P-05"],
       "docs": [

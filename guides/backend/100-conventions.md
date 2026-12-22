@@ -1,6 +1,6 @@
 # 백엔드 개발 컨벤션
 
-**백엔드 코드는 기능 패키지 안에서 변경하고, 코드와 테스트, API 계약, migration을 한 변경에서 함께 검토합니다.** 저장소 공통 규칙은 [개발 컨벤션](../../conventions/README.md)을, 패키지 경계와 트랜잭션 구조는 [백엔드 아키텍처와 실행 경계](000-architecture.md)를 따릅니다. 이 문서는 Spring Boot와 PostgreSQL 서버를 구현할 때 적용하는 Kotlin 코드 스타일, HTTP와 오류 계약, SQL 안전성, 보안, 테스트 기준을 정합니다.
+**백엔드 코드는 기능 패키지 안에서 변경하고, 코드와 테스트, API 계약, migration을 한 변경에서 함께 검토합니다.** 저장소 공통 규칙은 [개발 컨벤션](../../conventions/README.md)을, 패키지 경계와 트랜잭션 구조는 [백엔드 아키텍처와 실행 경계](000-architecture.md)를 따릅니다. 이 문서는 Kotlin과 PostgreSQL 서버를 구현할 때 적용하는 Kotlin 코드 스타일, HTTP와 오류 계약, SQL 안전성, 보안, 테스트 기준을 정합니다.
 
 ## 1. 변경 단위와 Kotlin 구현 규칙
 
