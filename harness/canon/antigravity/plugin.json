@@ -1,0 +1,17 @@
+{
+  "name": "canon",
+  "displayName": "Canon",
+  "version": "0.1.0",
+  "description": "Language-agnostic engineering principles (L0), conditional routing (L1), and stack guides (L2).",
+  "author": {
+    "name": "LifeMash"
+  },
+  "homepage": "https://github.com/LifeMash-app/canon",
+  "repository": "https://github.com/LifeMash-app/canon",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/canon 이 작업에 맞는 Canon 원칙과 가이드를 찾아줘",
+    "/canon 현재 변경의 상태 소유권과 실행 경계를 점검해줘"
+  ]
+}

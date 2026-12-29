@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas { width: 1200px; padding: 28px 32px 26px; background: #ffffff; }
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.title-group { display: flex; flex-direction: column; gap: 3px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1a73e8;
+}
+.title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124; }
+.badge-pill {
+  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
+  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+}
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+}
+.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 18px;
+  align-items: stretch;
+}
+.box-frame {
+  background: #e8f0fe;
+  border: 2px solid #8ab4f8;
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+}
+.frame-head { display: flex; align-items: center; justify-content: space-between; }
+.frame-title { font-size: 15.5px; font-weight: 800; color: #174ea6; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip {
+  background: #ffffff; border: 1px solid #aecbfa; border-radius: 8px;
+  padding: 4px 8px; font-size: 11px; font-weight: 600; color: #174ea6;
+}
+
+.inner-component {
+  background: #e6f4ea;
+  border: 2px dashed #1e8e3e;
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.inner-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.inner-title { font-size: 14.5px; font-weight: 800; color: #0d652d; }
+.inner-surface {
+  background: #ffffff;
+  border: 1.5px solid #a8dab5;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.surface-label {
+  font-size: 11px; font-weight: 700; color: #137333; margin-bottom: 8px;
+  display: flex; justify-content: space-between;
+}
+.child-stack { display: flex; flex-direction: column; gap: 7px; }
+.child-bar {
+  background: #f8f9fa; border: 1px solid #dadce0; border-radius: 8px;
+  padding: 8px 11px; font-size: 11.8px; color: #3c4043;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.child-bar strong { color: #202124; }
+
+.right-col {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.rule-card {
+  background: #ffffff;
+  border: 1.5px solid #dadce0;
+  border-radius: 16px;
+  padding: 15px 17px;
+}
+.rule-card.good {
+  background: #e6f4ea;
+  border-color: #a8dab5;
+}
+.rule-card.bad {
+  background: #fce8e6;
+  border-color: #f6aea9;
+}
+.rc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rc-title { font-size: 14px; font-weight: 800; color: #202124; }
+.rule-card.bad .rc-title { color: #a50e0e; }
+.code-pill {
+  background: #202124; color: #f8f9fa;
+  border-radius: 10px; padding: 10px 12px;
+  font-size: 11.5px; line-height: 1.52;
+  margin-bottom: 8px;
+}
+.kw { color: #8ab4f8; }
+.ok { color: #81c995; }
+.err { color: #f28b82; }
+.rc-note { font-size: 11.8px; line-height: 1.46; color: #3c4043; }
+.rule-card.bad .rc-note { color: #a50e0e; }
+
+.legend {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid #e8eaed;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; color: #5f6368;
+}
+.legend-items { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.legend-right { display: inline-flex; align-items: center; gap: 12px; }
+.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+.watermark {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+}
+.wm-mark {
+  width: 8px; height: 8px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="board">
+    <div class="topbar">
+      <div class="title-group">
+        <div class="eyebrow">Jetpack Compose Layout</div>
+        <div class="title">Modifier Ownership: Caller Outer Bounds vs Component Internals</div>
+      </div>
+      <div class="badge-pill mono">modifier: Modifier = Modifier (First Optional Param)</div>
+    </div>
+
+    <div class="two-col">
+      <div class="box-frame">
+        <div>
+          <div class="frame-head">
+            <div class="frame-title">Outer Boundary (Caller Owns)</div>
+            <span class="tag tag-blue mono">Passed via modifier</span>
+          </div>
+          <div class="chip-list mono">
+            <span class="chip">fillMaxWidth()</span>
+            <span class="chip">width() / height()</span>
+            <span class="chip">weight() / align()</span>
+            <span class="chip">outer spacing</span>
+            <span class="chip">semantics / testTag</span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 0;">
+          <svg width="14" height="16" viewBox="0 0 14 16"><path d="M7 1V13M2.5 9L7 14L11.5 9" stroke="#1a73e8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="mono" style="font-size:11px;font-weight:700;color:#174ea6;background:#ffffff;border:1px solid #aecbfa;border-radius:999px;padding:4px 10px;">Passes modifier once to root node</span>
+        </div>
+
+        <div class="inner-component">
+          <div class="inner-head">
+            <div class="inner-title">Root Node: Applied Once</div>
+            <span class="tag tag-green mono">Card(modifier = modifier)</span>
+          </div>
+          <div class="inner-surface">
+            <div class="surface-label mono">
+              <span>Inner Layout (Component Owns)</span>
+              <span>Modifier.padding(16.dp)</span>
+            </div>
+            <div class="child-stack">
+              <div class="child-bar">
+                <strong>Text(text = name)</strong>
+                <span class="mono" style="font-size:10.5px;color:#5f6368;">No caller modifier reused</span>
+              </div>
+              <div style="text-align:center;font-size:10.5px;font-weight:700;color:#1e8e3e;" class="mono">
+                Arrangement.spacedBy(8.dp)
+              </div>
+              <div class="child-bar">
+                <strong>Text(text = description)</strong>
+                <span class="mono" style="font-size:10.5px;color:#5f6368;">Icon size / min touch target</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="rule-card good">
+          <div class="rc-head">
+            <div class="rc-title">Preserve Caller Chain Order</div>
+            <span class="tag tag-green">Recommended</span>
+          </div>
+          <div class="code-pill mono">
+            <span class="kw">Surface</span>(<br>
+            &nbsp;&nbsp;modifier = <span class="ok">modifier</span>.then(internalModifier),<br>
+            )
+          </div>
+          <div class="rc-note">Keep the caller's <strong>modifier</strong> first on the root node so size, outer padding, semantics, and testTag attach to the outer component boundary.</div>
+        </div>
+
+        <div class="rule-card bad">
+          <div class="rc-head">
+            <div class="rc-title">Common Ownership Bugs</div>
+            <span class="tag tag-red">Avoid</span>
+          </div>
+          <div class="code-pill mono">
+            <span class="err">// 1. Forces full width on reusable root</span><br>
+            Column(modifier = modifier.<span class="err">fillMaxWidth()</span>)<br><br>
+            <span class="err">// 2. Reverses chain or duplicates on child</span><br>
+            Modifier.padding(16.dp).<span class="err">then(modifier)</span><br>
+            Text(text = name, modifier = <span class="err">modifier</span>)
+          </div>
+          <div class="rc-note">Do not hardcode <span class="mono">fillMaxWidth()</span> on reusable roots (unless explicitly contracted like <span class="mono">FullWidthBanner</span>), reverse caller order, or reuse <span class="mono">modifier</span> on multiple children.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-items">
+        <span class="legend-item"><span class="swatch" style="background:#aecbfa;"></span> Caller-Owned Constraints &amp; Placement</span>
+        <span class="legend-item"><span class="swatch" style="background:#e6f4ea;border:1.5px dashed #1e8e3e;"></span> Component-Owned Internal Rules</span>
+      </div>
+      <div class="legend-right">
+        <span class="mono">guides/mobile/100-compose-modifiers.md</span>
+        <span class="wm-sep"></span>
+        <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group { display: flex; flex-direction: column; gap: 3px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1a73e8;
+}
+.title {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
+  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+}
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+}
+.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.line-solid-blue { width: 22px; height: 0; border-top: 2.5px solid #1a73e8; }
+.line-dashed-green { width: 22px; height: 0; border-top: 2.5px dashed #1e8e3e; }
+.legend-right { display: inline-flex; align-items: center; gap: 12px; }
+.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+.watermark {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+}
+.wm-mark {
+  width: 8px; height: 8px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .panel-blue {
+      background: #e8f0fe;
+      border: 1.5px solid #aecbfa;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .panel-green {
+      background: #e6f4ea;
+      border: 1.5px solid #a8dab5;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .p-title { font-size: 16px; font-weight: 800; color: #202124; margin-top: 6px; }
+    .p-sub { font-size: 11.8px; color: #5f6368; }
+    .pkg-row {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 12px;
+      padding: 10px 13px;
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .pkg-row.pure {
+      border: 1.5px dashed #1e8e3e;
+      background: #f6fef9;
+    }
+    .pkg-name { font-size: 13px; font-weight: 800; color: #202124; }
+    .pkg-role { font-size: 11.8px; color: #3c4043; font-weight: 600; margin-bottom: 2px; }
+    .pkg-dep { font-size: 11px; color: #5f6368; }
+
+    .dag-box {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 14px;
+      padding: 14px 12px 10px;
+    }
+    .rule-strip {
+      background: #202124;
+      color: #f8f9fa;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 11.8px;
+      line-height: 1.48;
+    }
+    .rule-strip strong { color: #8ab4f8; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Backend Architecture</div>
+            <div class="title">Modular Monolith: Package Layers &amp; Acyclic Feature Graph</div>
+          </div>
+          <div class="badge-pill mono">Single Gradle Project / ArchUnit-Enforced</div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel-blue">
+            <div>
+              <span class="tag tag-blue">Inside features.&lt;feature&gt;</span>
+              <div class="p-title">5-Package Internal Boundary</div>
+              <div class="p-sub">Create only the packages a feature actually needs; never pre-create empty layers</div>
+            </div>
+
+            <div class="pkg-row">
+              <div><span class="tag tag-blue mono">web</span></div>
+              <div>
+                <div class="pkg-role">HTTP controllers, request/response DTOs</div>
+                <div class="pkg-dep">Depends on: own <span class="mono">application</span>, own <span class="mono">api</span> (no repositories)</div>
+              </div>
+            </div>
+            <div class="pkg-row">
+              <div><span class="tag tag-purple mono">application</span></div>
+              <div>
+                <div class="pkg-role">Use cases, outer transactions, ports, facades</div>
+                <div class="pkg-dep">Depends on: own <span class="mono">api</span>, <span class="mono">domain</span>, allowed <span class="mono">*.api</span></div>
+              </div>
+            </div>
+            <div class="pkg-row pure">
+              <div><span class="tag tag-green mono">domain</span></div>
+              <div>
+                <div class="pkg-role">Values, states, pure policies, invariants</div>
+                <div class="pkg-dep">Depends on: <strong>Kotlin &amp; JDK only</strong> (no Spring, HTTP, SQL)</div>
+              </div>
+            </div>
+            <div class="pkg-row">
+              <div><span class="tag tag-amber mono">infrastructure</span></div>
+              <div>
+                <div class="pkg-role">Explicit SQL, persistence adapters, external I/O</div>
+                <div class="pkg-dep">Depends on: own ports, <span class="mono">domain</span>, allowed <span class="mono">*.api</span></div>
+              </div>
+            </div>
+            <div class="pkg-row pure">
+              <div><span class="tag tag-dark mono">api</span></div>
+              <div>
+                <div class="pkg-role">Public cross-feature interfaces &amp; immutable contracts</div>
+                <div class="pkg-dep">Depends on: own contracts only (no Spring, SQL, internals)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-green">
+            <div>
+              <span class="tag tag-green">Cross-Feature Cooperation</span>
+              <div class="p-title">Acyclic Dependency Graph (Example)</div>
+              <div class="p-sub">Cross-feature writes go strictly through the owner's <span class="mono">api</span> package</div>
+            </div>
+
+            <div class="dag-box">
+              <svg viewBox="0 0 460 250" width="100%" height="235" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+                  </marker>
+                </defs>
+                <!-- Maintenance (top) -->
+                <rect x="145" y="10" width="170" height="42" rx="11" fill="#f3e8fd" stroke="#c084fc" stroke-width="1.5"/>
+                <text x="230" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="#202124">maintenance</text>
+                <text x="230" y="44" text-anchor="middle" font-size="10.5" fill="#5f6368">Cleanup Orchestration</text>
+
+                <!-- Middle row: people, content, safety -->
+                <rect x="14" y="104" width="124" height="44" rx="11" fill="#e8f0fe" stroke="#aecbfa" stroke-width="1.5"/>
+                <text x="76" y="123" text-anchor="middle" font-size="13" font-weight="800" fill="#202124">people</text>
+                <text x="76" y="139" text-anchor="middle" font-size="10.5" fill="#5f6368">Follow &amp; Graph</text>
+
+                <rect x="168" y="104" width="124" height="44" rx="11" fill="#e8f0fe" stroke="#aecbfa" stroke-width="1.5"/>
+                <text x="230" y="123" text-anchor="middle" font-size="13" font-weight="800" fill="#202124">content</text>
+                <text x="230" y="139" text-anchor="middle" font-size="10.5" fill="#5f6368">Items &amp; Access</text>
+
+                <rect x="322" y="104" width="124" height="44" rx="11" fill="#e8f0fe" stroke="#aecbfa" stroke-width="1.5"/>
+                <text x="384" y="123" text-anchor="middle" font-size="13" font-weight="800" fill="#202124">safety</text>
+                <text x="384" y="139" text-anchor="middle" font-size="10.5" fill="#5f6368">Blocks &amp; Reports</text>
+
+                <!-- Base: identity -->
+                <rect x="105" y="196" width="250" height="44" rx="11" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.8"/>
+                <text x="230" y="215" text-anchor="middle" font-size="13" font-weight="800" fill="#0d652d">identity.api</text>
+                <text x="230" y="231" text-anchor="middle" font-size="10.5" fill="#137333">Accounts, Sessions, Lifecycle (0 deps)</text>
+
+                <!-- Arrows from maintenance -->
+                <path d="M180 52 L92 101" stroke="#1a73e8" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+                <path d="M230 52 L230 100" stroke="#1a73e8" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+                <path d="M280 52 L368 101" stroke="#1a73e8" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+
+                <!-- people -> content -->
+                <path d="M138 126 L164 126" stroke="#1a73e8" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+
+                <!-- middle -> identity -->
+                <path d="M88 148 L178 193" stroke="#1a73e8" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+                <path d="M230 148 L230 192" stroke="#1a73e8" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+                <path d="M372 148 L282 193" stroke="#1a73e8" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              </svg>
+            </div>
+
+            <div class="rule-strip">
+              <strong>No Central access-policy God Module:</strong> Each resource owner evaluates its own read policy from verified account, relation, and block facts to keep dependencies strictly acyclic.
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="line-solid-blue"></span> Allowed api Import (ArchUnit)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f6fef9;border:1.5px dashed #1e8e3e;"></span> Framework-Free Package</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">guides/backend/000-architecture.md</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

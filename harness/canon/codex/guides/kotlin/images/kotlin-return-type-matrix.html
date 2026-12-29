@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group { display: flex; flex-direction: column; gap: 3px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1a73e8;
+}
+.title {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
+  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+}
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+}
+.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.legend-right { display: inline-flex; align-items: center; gap: 12px; }
+.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+.watermark {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+}
+.wm-mark {
+  width: 8px; height: 8px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .matrix {
+      display: grid;
+      grid-template-columns: 165px 1fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .m-head {
+      background: #202124;
+      color: #f8f9fa;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .m-corner {
+      background: #e8eaed;
+      color: #3c4043;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .m-row-lbl {
+      background: #e8f0fe;
+      border: 1.5px solid #aecbfa;
+      border-radius: 16px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+    .m-row-lbl.expr {
+      background: #f3e8fd;
+      border-color: #d8b4fe;
+    }
+    .r-title { font-size: 15px; font-weight: 800; color: #202124; }
+    .r-sub { font-size: 11.5px; color: #5f6368; }
+    .cell-ok {
+      background: #e6f4ea;
+      border: 1.5px solid #a8dab5;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cell-bad {
+      background: #fce8e6;
+      border: 1.5px solid #f6aea9;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .c-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .c-title { font-size: 14px; font-weight: 800; color: #202124; }
+    .code-box {
+      background: #ffffff;
+      border: 1px solid rgba(60, 64, 67, 0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #202124;
+    }
+    .ok-line { color: #0d652d; font-weight: 700; }
+    .bad-line { color: #a50e0e; text-decoration: line-through; opacity: 0.85; }
+    .c-note { font-size: 11.8px; color: #3c4043; line-height: 1.45; }
+    .callout {
+      margin-top: 16px;
+      background: #202124;
+      color: #f8f9fa;
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .callout-t { font-size: 13.5px; font-weight: 800; margin-bottom: 2px; }
+    .callout-d { font-size: 12px; color: #bdc1c6; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Kotlin Static Analysis</div>
+            <div class="title">Return-Type Signature Matrix (Zero Type Resolution)</div>
+          </div>
+          <div class="badge-pill mono">Compiler + 2 AST detekt Rules</div>
+        </div>
+
+        <div class="matrix">
+          <div class="m-corner">Body / Return</div>
+          <div class="m-head">
+            <span>Returns a Value (Non-Unit)</span>
+            <span class="tag" style="background:#3c4043;color:#ceead6;">Explicit : Type</span>
+          </div>
+          <div class="m-head">
+            <span>Side Effect Only (Unit)</span>
+            <span class="tag" style="background:#3c4043;color:#feefc3;">Block Body Only</span>
+          </div>
+
+          <div class="m-row-lbl">
+            <span class="tag tag-blue mono">{ }</span>
+            <div class="r-title">Block Body</div>
+            <div class="r-sub">Multi-step logic or Unit actions</div>
+          </div>
+
+          <div class="cell-ok">
+            <div class="c-head">
+              <span class="c-title">Always Explicit</span>
+              <span class="tag tag-green mono">Kotlin Compiler</span>
+            </div>
+            <div class="code-box mono">
+              <div class="ok-line">fun count(): Int { return items.size }</div>
+            </div>
+            <div class="c-note">The Kotlin compiler already requires an explicit return type on non-Unit block functions.</div>
+          </div>
+
+          <div class="cell-ok">
+            <div class="c-head">
+              <span class="c-title">Omit : Unit</span>
+              <span class="tag tag-green mono">OptionalUnit</span>
+            </div>
+            <div class="code-box mono">
+              <div class="ok-line">fun log(msg: String) { println(msg) }</div>
+              <div class="ok-line">fun `test`() { runTest { ... } }</div>
+              <div class="bad-line">fun log(msg: String): Unit { ... }</div>
+            </div>
+            <div class="c-note">A function without a return type annotation is unambiguously a Unit action.</div>
+          </div>
+
+          <div class="m-row-lbl expr">
+            <span class="tag tag-purple mono">=</span>
+            <div class="r-title">Expression Body</div>
+            <div class="r-sub">Single value computation</div>
+          </div>
+
+          <div class="cell-ok">
+            <div class="c-head">
+              <span class="c-title">Require Explicit : Type</span>
+              <span class="tag tag-purple mono">ExpressionBodyReturnType</span>
+            </div>
+            <div class="code-box mono">
+              <div class="ok-line">fun total(): Int = a + b</div>
+              <div class="bad-line">fun total() = a + b</div>
+            </div>
+            <div class="c-note">Prevents accidental API type drift and keeps signatures readable without IDE inference.</div>
+          </div>
+
+          <div class="cell-bad">
+            <div class="c-head">
+              <span class="c-title">Forbidden</span>
+              <span class="tag tag-red mono">ExpressionBodyUnit</span>
+            </div>
+            <div class="code-box mono">
+              <div class="bad-line">fun log(msg: String) = println(msg)</div>
+              <div class="bad-line">fun `test`() = runTest { ... }</div>
+            </div>
+            <div class="c-note">Rewrite as a block body so value-producing expressions and side-effecting Unit calls never look alike.</div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <div>
+            <div class="callout-t">Every Function Reveals Its Return Contract at a Glance</div>
+            <div class="callout-d">Checked purely on Kotlin syntax trees (AST) without slow type resolution, applying uniformly to private, internal, public, and test functions.</div>
+          </div>
+          <span class="tag" style="background:#3c4043;color:#8ab4f8;">100% AST-Verified</span>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> Allowed Form</span>
+            <span class="legend-item"><span class="swatch" style="background:#f6aea9;"></span> Blocked by detekt</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">guides/kotlin/100-static-analysis.md</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

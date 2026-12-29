@@ -1,0 +1,14 @@
+{
+  "name": "lifemash-canon",
+  "description": "Language-agnostic engineering principles (L0), conditional routing (L1), and stack guides (L2).",
+  "owner": {
+    "name": "LifeMash"
+  },
+  "plugins": [
+    {
+      "name": "canon",
+      "source": "./harness/canon/claude-code",
+      "description": "Language-agnostic engineering principles (L0), conditional routing (L1), and stack guides (L2)."
+    }
+  ]
+}

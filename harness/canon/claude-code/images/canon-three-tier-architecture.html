@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a73e8;
+}
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  color: #5f6368;
+}
+.mono {
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.node-card {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+}
+.node-card + .node-card { margin-top: 10px; }
+.node-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #202124;
+  margin-bottom: 3px;
+}
+.node-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5f6368;
+}
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.line-solid-blue {
+  width: 24px; height: 0; border-top: 2.5px solid #1a73e8;
+}
+.line-dashed-green {
+  width: 24px; height: 0; border-top: 2.5px dashed #1e8e3e;
+}
+.line-dashed-red {
+  width: 24px; height: 0; border-top: 2.5px dashed #d93025;
+}
+.swatch {
+  width: 12px; height: 12px; border-radius: 4px; display: inline-block;
+}
+.legend-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.wm-sep {
+  width: 1px;
+  height: 13px;
+  background: #dadce0;
+  display: inline-block;
+}
+.watermark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #5f6368;
+}
+.wm-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .arch-layout {
+      display: grid;
+      grid-template-columns: 1fr 252px;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .layers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .layer-band {
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .band-l0 {
+      background: #e8f0fe;
+      border: 1.5px solid #aecbfa;
+    }
+    .band-l1 {
+      background: #f3e8fd;
+      border: 1.5px solid #d8b4fe;
+    }
+    .band-l2 {
+      background: #e6f4ea;
+      border: 1.5px solid #a8dab5;
+    }
+    .band-l3 {
+      background: #fef7e0;
+      border: 1.5px dashed #f9ab00;
+    }
+    .band-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .band-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: #202124;
+      letter-spacing: -0.01em;
+    }
+    .band-path {
+      font-size: 11px;
+      font-weight: 600;
+      color: #5f6368;
+    }
+    .band-cards {
+      display: grid;
+      gap: 10px;
+    }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .cols-1 { grid-template-columns: 1fr; }
+    .mini-card {
+      background: #ffffff;
+      border: 1px solid rgba(60, 64, 67, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 2px rgba(60, 64, 67, 0.05);
+    }
+    .mini-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #202124;
+      margin-bottom: 2px;
+    }
+    .mini-sub {
+      font-size: 11px;
+      color: #5f6368;
+      line-height: 1.38;
+    }
+    .connector {
+      display: flex;
+      justify-content: center;
+      margin: -6px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .connector-pill {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1a73e8;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+    }
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .rail-box {
+      border-radius: 18px;
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rail-always {
+      flex: 0.92;
+      background: #202124;
+      color: #f8f9fa;
+    }
+    .rail-demand {
+      flex: 1.08;
+      background: #ffffff;
+      border: 1.5px dashed #9aa0a6;
+    }
+    .rail-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+    .rail-text {
+      font-size: 12.2px;
+      line-height: 1.5;
+      color: #bdc1c6;
+    }
+    .rail-demand .rail-text { color: #5f6368; }
+    .rail-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 11px;
+      font-weight: 600;
+      color: #8ab4f8;
+    }
+    .rail-demand .rail-foot {
+      border-top: 1px solid #e8eaed;
+      color: #137333;
+    }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Canon Architecture</div>
+            <div class="title">3-Tier Engineering Document Model</div>
+          </div>
+          <div class="badge-pill mono">L0 Always-On / L1-L2 Progressive Disclosure</div>
+        </div>
+
+        <div class="arch-layout">
+          <div class="layers">
+            <div class="layer-band band-l0">
+              <div class="band-meta">
+                <div><span class="tag tag-blue">L0 Axioms</span></div>
+                <div class="band-label">Design Principles</div>
+                <div class="band-path mono">principles/README.md</div>
+              </div>
+              <div class="band-cards cols-3">
+                <div class="mini-card">
+                  <div class="mini-title mono">P-01 / P-02</div>
+                  <div class="mini-sub">Single Source of Truth &amp; Structured Lifetimes</div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-title mono">P-03 / P-04</div>
+                  <div class="mini-sub">Root Cause Fixes &amp; First-Principles Design</div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-title mono">P-05 / P-06</div>
+                  <div class="mini-sub">Runtime Proof &amp; Explicit Scope Reporting</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="connector">
+              <span class="connector-pill">
+                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1V10M2.5 7L6 10.5L9.5 7" stroke="#1a73e8" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Routes by Task &amp; Repo Scope
+              </span>
+            </div>
+
+            <div class="layer-band band-l1">
+              <div class="band-meta">
+                <div><span class="tag tag-purple">L1 Routing</span></div>
+                <div class="band-label">Conditional Index</div>
+                <div class="band-path mono">routing.json</div>
+              </div>
+              <div class="band-cards cols-1">
+                <div class="mini-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                  <div>
+                    <div class="mini-title">Task-Conditioned Lookup Table</div>
+                    <div class="mini-sub">Maps trigger conditions to exact L2 standards across <span class="mono">backend</span>, <span class="mono">mobile</span>, <span class="mono">kotlin</span>, and project scopes</div>
+                  </div>
+                  <span class="tag tag-purple mono">On Trigger</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="connector">
+              <span class="connector-pill" style="color:#137333;">
+                <svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1V10M2.5 7L6 10.5L9.5 7" stroke="#137333" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Loads Relevant L2 Standards Only
+              </span>
+            </div>
+
+            <div class="layer-band band-l2">
+              <div class="band-meta">
+                <div><span class="tag tag-green">L2 Standards</span></div>
+                <div class="band-label">Active Playbooks</div>
+                <div class="band-path mono">conventions/ + guides/</div>
+              </div>
+              <div class="band-cards cols-3">
+                <div class="mini-card">
+                  <div class="mini-title">Code Conventions</div>
+                  <div class="mini-sub mono">N / T / W / S / V</div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-title">Backend &amp; Kotlin</div>
+                  <div class="mini-sub">Modular Monolith, SQL, Coroutines Flow</div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-title">Mobile UI &amp; State</div>
+                  <div class="mini-sub">Compose, SwiftUI DFS, Release Safety</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="rail-box rail-always" style="flex:1.15;">
+              <div>
+                <span class="tag" style="background:#3c4043;color:#e8f0fe;">Synced Into AGENTS.md</span>
+                <div class="rail-title">Always-On Context</div>
+                <div class="rail-text">Only L0 axioms and the scoped L1 routing table live inside each repository's AGENTS.md, keeping startup context compact and high-signal.</div>
+              </div>
+              <div class="rail-foot mono">Generated by sync_agents.py</div>
+            </div>
+
+            <div class="rail-box rail-demand" style="flex:0.85;">
+              <div>
+                <span class="tag tag-green">Loaded On Demand</span>
+                <div class="rail-title">Active Docs &amp; Code Speak</div>
+                <div class="rail-text">Follow L1 links straight into active L2 guides and conventions for the task. No separate rationale bureaucracy.</div>
+              </div>
+              <div class="rail-foot mono">Single Source of Truth (P-01)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch" style="background:#aecbfa;"></span> Always-On Axioms (L0)</span>
+            <span class="legend-item"><span class="swatch" style="background:#d8b4fe;"></span> Scoped Routing (L1)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a8dab5;"></span> Active Standards &amp; Playbooks (L2)</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">canon/README.md</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>
