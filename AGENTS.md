@@ -6,7 +6,8 @@
 
 - 문서를 고친 뒤 `python3 tools/conventions/build.py --check`로 표기 규칙(`W-04`, `W-05`, `W-07`)과 내부 링크, 규칙 ID, 라우팅 스키마를 확인합니다.
 - `python3 tools/conventions/sync_agents.py --self --check`로 이 파일의 생성 구간이 최신 상태인지 확인합니다.
-- 도구 스크립트나 다이어그램을 고쳤으면 `python3 tools/diagrams/render.py --check-pairs`와 `python3 -m unittest discover -s tools/conventions`, `python3 -m unittest discover -s tools/diagrams`, `python3 -m unittest discover -s tools/ui-dfs`로 모든 검사와 테스트 통과를 확인합니다.
+- 문서나 `plugin/` 원본을 고쳤으면 `python3 tools/plugin/generate_harness_trees.py`로 `harness/canon/` 배포 트리를 재생성하고 `python3 tools/plugin/generate_harness_trees.py --check`로 일치 여부를 확인합니다. `harness/canon/` 아래 파일은 직접 수정하지 않습니다.
+- 도구 스크립트나 다이어그램, 플러그인을 고쳤으면 `python3 tools/diagrams/render.py --check-pairs`와 `python3 -m unittest discover -s tools/conventions`, `python3 -m unittest discover -s tools/diagrams`, `python3 -m unittest discover -s tools/ui-dfs`, `python3 -m unittest discover -s tools/plugin`, `python3 -m unittest discover -s plugin/hooks/tests` 통과를 확인하고, 로컬에 `agy`가 있으면 `agy plugin validate --strict harness/canon/antigravity`도 실행합니다.
 
 <!-- principles:start -->
 <!-- sync_agents.py가 principles와 routing.json에서 만듭니다. 이 구간을 직접 고치지 않습니다. -->
