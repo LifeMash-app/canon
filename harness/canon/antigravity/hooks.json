@@ -1,0 +1,18 @@
+{
+  "canon-mode": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/canon_mode.py",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/canon_mode.py",
+        "timeout": 5
+      }
+    ]
+  }
+}
