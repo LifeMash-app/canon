@@ -35,7 +35,13 @@ canon/
 ├── tools/
 │   ├── conventions/                  # 문서 검사(build.py)와 AGENTS.md 동기화(sync_agents.py)
 │   ├── diagrams/                     # 다이어그램 HTML 원본 렌더링(render.py)과 1:1 짝 검사
+│   ├── plugin/                       # 하네스별 플러그인 트리 생성과 드리프트 검사(generate_harness_trees.py)
 │   └── ui-dfs/                       # Compose/SwiftUI 정적 호출 그래프 DFS 리포트 생성기
+├── plugin/                           # /canon 스킬, 대화 모드 훅, 공통 매니페스트 템플릿, 로고 원본
+├── harness/
+│   └── canon/                        # Antigravity, Codex, Claude Code용 생성 플러그인 트리
+├── .agents/plugins/marketplace.json  # Codex 로컬 마켓플레이스 매니페스트
+├── .claude-plugin/marketplace.json   # Claude Code 마켓플레이스 매니페스트
 ├── images/                           # 루트 아키텍처 다이어그램 원본(.html)과 렌더링 이미지(.png)
 ├── routing.json                      # L1 기본 조건부 라우팅 인덱스
 ├── AGENTS.md                         # Canon 자체 작업 지침
@@ -63,6 +69,7 @@ canon/
 | [guides/kotlin/100-static-analysis.md](guides/kotlin/100-static-analysis.md) | Kotlin 함수 길이, 매개변수, 식 본문 반환 타입과 detekt 기준 (`L2`) |
 | [tools/conventions/](tools/conventions/) | 규칙 검증, 단일 HTML 빌드, `AGENTS.md` 자동 동기화 스크립트 |
 | [tools/diagrams/README.md](tools/diagrams/README.md) | 다이어그램 HTML 원본 렌더링과 HTML/PNG 1:1 짝 검사 도구 |
+| [tools/plugin/generate_harness_trees.py](tools/plugin/generate_harness_trees.py) | Antigravity, Codex, Claude Code용 플러그인 트리 생성과 검증 스크립트 |
 | [tools/ui-dfs/README.md](tools/ui-dfs/README.md) | Compose와 SwiftUI 호출 그래프 정적 분석과 인터랙티브 DFS HTML 리포트 생성기 |
 
 ## 프로젝트에 적용하는 방법
@@ -92,14 +99,70 @@ python3 canon/tools/ui-dfs/inspect-ui-dfs.py \
   --output build/ui-dfs.html
 ```
 
+## 에이전트 플러그인으로 설치하고 사용하기
+
+**git worktree나 외부 저장소에서도 경로가 깨지지 않도록 Antigravity, Codex, Claude Code용 `/canon` 플러그인 트리를 함께 배포합니다.** 모든 배포 트리는 단일 원본에서 [generate_harness_trees.py](tools/plugin/generate_harness_trees.py)가 생성합니다.
+
+### Antigravity
+
+로컬 저장소에서 생성 트리를 검증한 뒤 전역 플러그인으로 설치합니다. 설치하면 `rules/AGENTS.md`를 통해 `L0` 상시 공리(`P-01`~`P-06`)가 자동 적용되고 `/canon` 스킬과 대화 모드 훅이 함께 로드됩니다.
+
+```sh
+agy plugin validate --strict ./harness/canon/antigravity
+agy plugin install ./harness/canon/antigravity
+```
+
+특정 작업 공간에서만 사용하려면 작업 공간 루트의 `.agents/plugins.json`에 아래 항목을 등록합니다.
+
+```json
+{
+  "entries": [
+    {
+      "path": "canon/harness/canon",
+      "include_only": ["antigravity"]
+    }
+  ]
+}
+```
+
+### Codex
+
+```sh
+codex plugin marketplace add LifeMash-app/canon
+codex plugin add canon@lifemash-canon
+```
+
+설치한 뒤 `$canon:canon`으로 작업에 맞는 `L0` 공리와 `L2` 가이드를 불러옵니다.
+
+### Claude Code
+
+```text
+/plugin install canon --marketplace LifeMash-app/canon
+```
+
+설치한 뒤 `/canon`으로 작업에 맞는 원칙과 가이드를 불러옵니다.
+
+### 워크스페이스 오버레이와 대화 모드 유지
+
+`/canon` 스킬은 플러그인 내부의 `routing.json`과 함께 현재 작업 공간의 `docs/routing.json`과 `docs/terms.md`가 있으면 합쳐서 읽습니다. Antigravity와 Codex에서는 첫 줄 명령으로 한 세션 동안 Canon 모드를 유지하거나 끌 수 있습니다.
+
+| 동작 | 한국어 입력 | 영어 및 슬래시 입력 |
+| --- | --- | --- |
+| 켜기 | `canon 모드 켜줘` | `canon mode on`, `/canon on` |
+| 끄기 | `canon 모드 꺼줘` | `canon mode off`, `/canon off` |
+| 상태 확인 | `canon 모드 상태` | `canon mode status`, `/canon status` |
+
+플러그인 버전을 올릴 때는 [plugin.template.json](plugin/plugin.template.json)의 `version`을 수정한 뒤 `python3 tools/plugin/generate_harness_trees.py`를 실행해 세 배포 트리를 함께 갱신합니다.
+
 ## 자동 검증과 PR 기준
 
-[Validate Canon](.github/workflows/validate.yml) 워크플로는 모든 PR과 `main` 푸시에서 아래 네 가지 조건이 모두 참일 때만 통과합니다.
+[Validate Canon](.github/workflows/validate.yml) 워크플로는 모든 PR과 `main` 푸시에서 아래 다섯 가지 조건이 모두 참일 때만 통과합니다.
 
 - **문서 형식과 표기 규칙 통과**<br>`build.py --check`가 모든 `principles/`, `conventions/`, `guides/`, `README.md` 문서에서 엠대시, 가운뎃점, `<mark>` 금지(`W-04`, `W-07`)와 표 칸 단문 규칙(`W-05`)을 검사합니다.
 - **링크와 라우팅 정합성 통과**<br>`conventions/README.md`에 빠진 문서가 없고, 모든 내부 상대 링크가 실제 파일을 가리키며, `routing.json`의 원칙 ID와 경로와 범위 스키마가 유효해야 합니다.
 - **생성 구간 동기화 일치**<br>`sync_agents.py --self --check`를 실행했을 때 `AGENTS.md`의 `principles`와 `conventions` 생성 구간에 차이가 없어야 합니다.
 - **다이어그램 원본 짝과 도구 단위 테스트 통과**<br>`tools/diagrams/render.py --check-pairs`로 모든 다이어그램 PNG와 원본 HTML의 1:1 대응을 확인하고, `tools/conventions`, `tools/diagrams`, `tools/ui-dfs`의 모든 단위 테스트가 통과해야 합니다.
+- **플러그인 배포 트리 동기화와 훅 테스트 통과**<br>`tools/plugin/generate_harness_trees.py --check`로 세 배포 트리에 드리프트가 없음을 확인하고, `tools/plugin`과 `plugin/hooks/tests` 단위 테스트가 모두 통과해야 합니다.
 
 제품 고유 명칭, 내부 URL, 작업 보드 ID, 개별 서비스의 도메인 용어가 섞이지 않았는지와 내용의 타당성은 사람이 PR 리뷰에서 확인합니다. PR을 올리기 전에 로컬에서 아래 명령으로 같은 검사를 미리 실행할 수 있습니다.
 
@@ -107,9 +170,12 @@ python3 canon/tools/ui-dfs/inspect-ui-dfs.py \
 python3 tools/conventions/build.py --check
 python3 tools/conventions/sync_agents.py --self --check
 python3 tools/diagrams/render.py --check-pairs
+python3 tools/plugin/generate_harness_trees.py --check
 python3 -m unittest discover -s tools/conventions -v
 python3 -m unittest discover -s tools/diagrams -v
 python3 -m unittest discover -s tools/ui-dfs -v
+python3 -m unittest discover -s tools/plugin -v
+python3 -m unittest discover -s plugin/hooks/tests -v
 ```
 
 변경한 내용을 수정 없이 파일에 반영하지 않고 차이만 확인하려면 `--check` 플래그를 유지합니다.

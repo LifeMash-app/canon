@@ -25,3 +25,9 @@ jobs:
         run: python3 -m unittest discover -s tools/diagrams -v
       - name: Run UI DFS tool tests
         run: python3 -m unittest discover -s tools/ui-dfs -v
+      - name: Check plugin harness trees
+        run: python3 tools/plugin/generate_harness_trees.py --check
+      - name: Run plugin generator tests
+        run: python3 -m unittest discover -s tools/plugin -v
+      - name: Run plugin hook tests
+        run: python3 -m unittest discover -s plugin/hooks/tests -v
