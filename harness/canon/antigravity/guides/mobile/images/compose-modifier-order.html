@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas { width: 1200px; padding: 28px 32px 26px; background: #ffffff; }
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.title-group { display: flex; flex-direction: column; gap: 3px; }
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1a73e8;
+}
+.title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #202124; }
+.badge-pill {
+  font-size: 11.5px; font-weight: 600; padding: 6px 12px;
+  border-radius: 999px; background: #ffffff; border: 1px solid #dadce0; color: #5f6368;
+}
+.mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap; flex-shrink: 0;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+}
+.tag.mono { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+
+.measure-bar {
+  background: #ffffff;
+  border: 1.5px solid #dadce0;
+  border-radius: 16px;
+  padding: 13px 18px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 160px 1fr 160px;
+  align-items: center;
+  gap: 14px;
+}
+.m-end {
+  background: #e8f0fe; border: 1px solid #aecbfa; border-radius: 10px;
+  padding: 8px 10px; text-align: center;
+}
+.m-end.inner { background: #e6f4ea; border-color: #a8dab5; }
+.m-end-t { font-size: 12px; font-weight: 800; color: #202124; }
+.m-end-s { font-size: 10.5px; color: #5f6368; }
+.m-mid { display: flex; flex-direction: column; gap: 6px; }
+.m-arrow-row {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 11.5px; font-weight: 700;
+}
+.m-arrow-row.down { color: #174ea6; }
+.m-arrow-row.up { color: #0d652d; }
+.m-line { flex: 1; height: 2px; background: currentColor; opacity: 0.6; }
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.case-card {
+  background: #ffffff;
+  border: 1.5px solid #dadce0;
+  border-radius: 16px;
+  padding: 15px 15px 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.case-head { display: flex; align-items: center; justify-content: space-between; }
+.case-title { font-size: 14px; font-weight: 800; color: #202124; }
+
+.variant {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+.v-code {
+  font-size: 11px; font-weight: 700; color: #202124; margin-bottom: 8px;
+  background: #ffffff; border: 1px solid #dadce0; border-radius: 7px;
+  padding: 5px 8px;
+}
+.v-note { font-size: 11px; color: #5f6368; margin-top: 7px; line-height: 1.4; }
+.v-note strong { color: #202124; }
+
+/* Visual box simulations */
+.parent-track {
+  background: #ffffff;
+  border: 1.5px dashed #9aa0a6;
+  border-radius: 8px;
+  padding: 6px;
+  position: relative;
+}
+.parent-cap {
+  font-size: 9.5px; font-weight: 700; color: #5f6368; margin-bottom: 5px;
+  display: flex; justify-content: space-between;
+}
+.bar-200 {
+  width: 62.5%; height: 28px; border-radius: 6px;
+  background: #1a73e8; color: #ffffff;
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.bar-320 {
+  width: 100%; height: 28px; border-radius: 6px;
+  background: #7b1fa2; color: #ffffff;
+  font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.box-outer {
+  border-radius: 8px;
+  padding: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.click-outer {
+  background: #d2e3fc;
+  border: 2px solid #1a73e8;
+}
+.pad-outer {
+  background: #f1f3f4;
+  border: 1.5px dashed #9aa0a6;
+}
+.box-inner {
+  width: 100%;
+  border-radius: 6px;
+  padding: 7px 10px;
+  text-align: center;
+  font-size: 11px; font-weight: 700;
+}
+.content-plain {
+  background: #ffffff; border: 1px solid #8ab4f8; color: #174ea6;
+}
+.click-inner {
+  background: #d2e3fc; border: 2px solid #1a73e8; color: #174ea6;
+}
+.bg-outer {
+  background: #feefc3; border: 2px solid #f9ab00;
+}
+.bg-inner {
+  background: #feefc3; border: 2px solid #f9ab00; color: #b06000;
+}
+.content-amber {
+  background: #ffffff; border: 1px dashed #f9ab00; color: #b06000;
+}
+
+.legend {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid #e8eaed;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; color: #5f6368;
+}
+.legend-items { display: flex; align-items: center; gap: 18px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.legend-right { display: inline-flex; align-items: center; gap: 12px; }
+.wm-sep { width: 1px; height: 13px; background: #dadce0; display: inline-block; }
+.watermark {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #5f6368;
+}
+.wm-mark {
+  width: 8px; height: 8px; border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="board">
+    <div class="topbar">
+      <div class="title-group">
+        <div class="eyebrow">Jetpack Compose Layout</div>
+        <div class="title">How Modifier Order Changes Constraints, Touch Area &amp; Paint</div>
+      </div>
+      <div class="badge-pill mono">Not CSS Override / Sequential Chain</div>
+    </div>
+
+    <div class="measure-bar">
+      <div class="m-end">
+        <div class="m-end-t">Outer Modifier</div>
+        <div class="m-end-s mono">Parent Constraints</div>
+      </div>
+      <div class="m-mid">
+        <div class="m-arrow-row down">
+          <span class="m-line"></span>
+          <span class="mono">Constraints Flow Outer -&gt; Inner (Each modifier narrows or applies)</span>
+          <span class="m-line"></span>
+        </div>
+        <div class="m-arrow-row up">
+          <span class="m-line"></span>
+          <span class="mono">Measured Size Returns Inner -&gt; Outer</span>
+          <span class="m-line"></span>
+        </div>
+      </div>
+      <div class="m-end inner">
+        <div class="m-end-t">Inner Node</div>
+        <div class="m-end-s mono">Content Measure</div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <!-- Case 1: Width vs fillMaxWidth -->
+      <div class="case-card">
+        <div class="case-head">
+          <div class="case-title">1. Size Constraints</div>
+          <span class="tag tag-purple mono">0..320.dp Parent</span>
+        </div>
+
+        <div class="variant">
+          <div class="v-code mono">.width(200.dp).fillMaxWidth()</div>
+          <div class="parent-track">
+            <div class="parent-cap mono"><span>Parent Max</span><span>320.dp</span></div>
+            <div class="bar-200 mono">Result: 200.dp</div>
+          </div>
+          <div class="v-note"><strong>200.dp wins:</strong> outer <span class="mono">width(200.dp)</span> fixes constraints to 200.dp before <span class="mono">fillMaxWidth()</span> runs.</div>
+        </div>
+
+        <div class="variant">
+          <div class="v-code mono">.fillMaxWidth().width(200.dp)</div>
+          <div class="parent-track">
+            <div class="parent-cap mono"><span>Parent Max</span><span>320.dp</span></div>
+            <div class="bar-320 mono">Result: 320.dp</div>
+          </div>
+          <div class="v-note"><strong>320.dp wins:</strong> outer <span class="mono">fillMaxWidth()</span> locks width to 320.dp; inner <span class="mono">width(200.dp)</span> cannot shrink it.</div>
+        </div>
+      </div>
+
+      <!-- Case 2: Clickable vs Padding -->
+      <div class="case-card">
+        <div class="case-head">
+          <div class="case-title">2. Touch Area</div>
+          <span class="tag tag-blue mono">clickable + padding</span>
+        </div>
+
+        <div class="variant">
+          <div class="v-code mono">.clickable { }.padding(16.dp)</div>
+          <div class="box-outer click-outer">
+            <div class="box-inner content-plain mono">Content (Padding Also Clickable)</div>
+          </div>
+          <div class="v-note"><strong>Outer hit box:</strong> clickable wraps the 16.dp padding, expanding the interactive area.</div>
+        </div>
+
+        <div class="variant">
+          <div class="v-code mono">.padding(16.dp).clickable { }</div>
+          <div class="box-outer pad-outer">
+            <div class="box-inner click-inner mono">Clickable Inner Only</div>
+          </div>
+          <div class="v-note"><strong>Inner hit box:</strong> outer 16.dp acts as non-clickable outer spacing around the clickable target.</div>
+        </div>
+      </div>
+
+      <!-- Case 3: Background vs Padding -->
+      <div class="case-card">
+        <div class="case-head">
+          <div class="case-title">3. Paint Area</div>
+          <span class="tag tag-amber mono">background + padding</span>
+        </div>
+
+        <div class="variant">
+          <div class="v-code mono">.background(c).padding(16.dp)</div>
+          <div class="box-outer bg-outer">
+            <div class="box-inner content-amber mono">Content (Padding Painted)</div>
+          </div>
+          <div class="v-note"><strong>Inner padding feel:</strong> background paints the entire box including the 16.dp inset around content.</div>
+        </div>
+
+        <div class="variant">
+          <div class="v-code mono">.padding(16.dp).background(c)</div>
+          <div class="box-outer pad-outer">
+            <div class="box-inner bg-inner mono">Painted Inner Only</div>
+          </div>
+          <div class="v-note"><strong>Outer margin feel:</strong> outer 16.dp stays transparent; background paints only inside the inset.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-items">
+        <span class="legend-item"><span class="swatch" style="background:#d2e3fc;border:1.5px solid #1a73e8;"></span> Clickable Region</span>
+        <span class="legend-item"><span class="swatch" style="background:#feefc3;border:1.5px solid #f9ab00;"></span> Painted Background</span>
+        <span class="legend-item"><span class="swatch" style="background:#f1f3f4;border:1.5px dashed #9aa0a6;"></span> Unpainted / Unclickable Outer Padding</span>
+      </div>
+      <div class="legend-right">
+        <span class="mono">guides/mobile/100-compose-modifiers.md</span>
+        <span class="wm-sep"></span>
+        <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

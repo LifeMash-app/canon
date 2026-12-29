@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #202124;
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1200px;
+  padding: 28px 32px 26px;
+  background: #ffffff;
+}
+.board {
+  background: #f8f9fa;
+  border: 1px solid #e8eaed;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a73e8;
+}
+.title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #202124;
+}
+.badge-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  color: #5f6368;
+}
+.mono {
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.tag-blue { background: #d2e3fc; color: #174ea6; }
+.tag-green { background: #ceead6; color: #0d652d; }
+.tag-amber { background: #feefc3; color: #b06000; }
+.tag-purple { background: #e9d5ff; color: #6b21a8; }
+.tag-dark { background: #202124; color: #f8f9fa; }
+.tag-red { background: #fad2cf; color: #a50e0e; }
+.tag-gray { background: #e8eaed; color: #3c4043; }
+
+.node-card {
+  background: #ffffff;
+  border: 1px solid #dadce0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06);
+}
+.node-card + .node-card { margin-top: 10px; }
+.node-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #202124;
+  margin-bottom: 3px;
+}
+.node-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #5f6368;
+}
+
+.legend {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5f6368;
+}
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.line-solid-blue {
+  width: 24px; height: 0; border-top: 2.5px solid #1a73e8;
+}
+.line-dashed-green {
+  width: 24px; height: 0; border-top: 2.5px dashed #1e8e3e;
+}
+.line-dashed-red {
+  width: 24px; height: 0; border-top: 2.5px dashed #d93025;
+}
+.swatch {
+  width: 12px; height: 12px; border-radius: 4px; display: inline-block;
+}
+.legend-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.wm-sep {
+  width: 1px;
+  height: 13px;
+  background: #dadce0;
+  display: inline-block;
+}
+.watermark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #5f6368;
+}
+.wm-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: linear-gradient(135deg, #1a73e8 0%, #7b1fa2 100%);
+  display: inline-block;
+}
+
+
+    .tiers-3 {
+      display: grid;
+      grid-template-columns: 1fr 76px 1fr 76px 1fr;
+      align-items: stretch;
+    }
+    .zone-ui {
+      background: #e8f0fe;
+      border: 1.5px solid #aecbfa;
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+    .zone-mid {
+      background: #e6f4ea;
+      border: 1.5px solid #a8dab5;
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+    .zone-data {
+      background: #fef7e0;
+      border: 1.5px dashed #f9ab00;
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+    .z-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #202124;
+      margin-top: 8px;
+      margin-bottom: 2px;
+    }
+    .z-sub {
+      font-size: 11.5px;
+      color: #5f6368;
+      margin-bottom: 14px;
+    }
+    .arrow-mid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .a-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1a73e8;
+      text-align: center;
+    }
+    .a-row-red { color: #d93025; }
+    .warn-card {
+      margin-top: 10px;
+      background: #fce8e6;
+      border: 1px solid #f6aea9;
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .warn-t {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #a50e0e;
+      margin-bottom: 3px;
+    }
+    .warn-d {
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: #a50e0e;
+    }
+    .foot-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .foot-dark {
+      background: #202124;
+      color: #f8f9fa;
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .foot-red {
+      background: #ffffff;
+      border: 1.5px solid #f6aea9;
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .foot-t { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+    .foot-red .foot-t { color: #a50e0e; }
+    .foot-d { font-size: 11.8px; line-height: 1.48; color: #bdc1c6; }
+    .foot-red .foot-d { color: #5f6368; }
+    
+</style>
+</head>
+<body>
+
+    <div class="canvas">
+      <div class="board">
+        <div class="topbar">
+          <div class="title-group">
+            <div class="eyebrow">Mobile Architecture</div>
+            <div class="title">Coroutine Cancellation Contract Across Layers</div>
+          </div>
+          <div class="badge-pill mono">Restore at I/O Edge / Trust Propagation Upstream</div>
+        </div>
+
+        <div class="tiers-3">
+          <div class="zone-ui">
+            <span class="tag tag-blue">UI Layer</span>
+            <div class="z-title">ViewModel &amp; State Holder</div>
+            <div class="z-sub mono">viewModelScope, collectLatest, StateFlow</div>
+            <div class="node-card">
+              <div class="node-title">Trust Cancellation Propagation</div>
+              <div class="node-desc">Never map CancellationException into UI failure state; rethrow cleanly.</div>
+            </div>
+            <div class="node-card">
+              <div class="node-title">Map Recoverable Errors Only</div>
+              <div class="node-desc">Translate domain and network failures into immutable UI state values.</div>
+            </div>
+            <div class="warn-card">
+              <div class="warn-t">Avoid Defensive Checks</div>
+              <div class="warn-d">Do not sprinkle ensureActive() after every suspend call or inside catch blocks.</div>
+            </div>
+          </div>
+
+          <div class="arrow-mid">
+            <div class="a-row">
+              <span>Suspend</span>
+              <svg width="38" height="14" viewBox="0 0 38 14"><path d="M2 7H33M28 2L34 7L28 12" stroke="#1a73e8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="a-row a-row-red">
+              <svg width="38" height="14" viewBox="0 0 38 14"><path d="M36 7H5M10 2L4 7L10 12" stroke="#d93025" stroke-width="2" stroke-dasharray="4 3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Propagate</span>
+            </div>
+          </div>
+
+          <div class="zone-mid">
+            <span class="tag tag-green">Domain / Repo Layer</span>
+            <div class="z-title">Repository &amp; Task Runner</div>
+            <div class="z-sub mono">Repository, Task.run, SingleFlight</div>
+            <div class="node-card">
+              <div class="node-title">Separate Superseded vs Scope Cancel</div>
+              <div class="node-desc">End superseded requests quietly, and rethrow caller scope cancellation via ensureActive().</div>
+            </div>
+            <div class="node-card">
+              <div class="node-title">Preserve Cancellation on Transform</div>
+              <div class="node-desc">Forbid runCatching around suspend calls so CancellationException is never swallowed.</div>
+            </div>
+          </div>
+
+          <div class="arrow-mid">
+            <div class="a-row">
+              <span>I/O Call</span>
+              <svg width="38" height="14" viewBox="0 0 38 14"><path d="M2 7H33M28 2L34 7L28 12" stroke="#1a73e8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="a-row a-row-red">
+              <svg width="38" height="14" viewBox="0 0 38 14"><path d="M36 7H5M10 2L4 7L10 12" stroke="#d93025" stroke-width="2" stroke-dasharray="4 3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Restore</span>
+            </div>
+          </div>
+
+          <div class="zone-data">
+            <span class="tag tag-amber">Data / Platform Edge</span>
+            <div class="z-title">Network &amp; Callbacks</div>
+            <div class="z-sub mono">ApiClient, suspendCancellableCoroutine</div>
+            <div class="node-card">
+              <div class="node-title">Restore on Socket Abort</div>
+              <div class="node-desc">When cancellation triggers IOException on a closed socket, call ensureActive() to restore CancellationException.</div>
+            </div>
+            <div class="node-card">
+              <div class="node-title">Bridge Platform Signals</div>
+              <div class="node-desc">Wire invokeOnCancellation to abort HTTP calls and platform CancellationSignal immediately.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot-grid">
+          <div class="foot-dark">
+            <div class="foot-t">Valid ensureActive() Boundaries</div>
+            <div class="foot-d">1) Tight CPU loops without suspension points, 2) External I/O exception restoration edges, 3) Separating superseded child cancellation from caller scope cancellation.</div>
+          </div>
+          <div class="foot-red">
+            <div class="foot-t">Testing Contract</div>
+            <div class="foot-d">Use <span class="mono">CompletableDeferred.await()</span> or <span class="mono">suspendCancellableCoroutine</span> in test doubles instead of non-cancellable <span class="mono">suspendCoroutine</span>.</div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="line-solid-blue"></span> Downward Suspend Request</span>
+            <span class="legend-item"><span class="line-dashed-red"></span> Upward Cancellation Contract</span>
+            <span class="legend-item"><span class="swatch" style="background:#feefc3;border:1px solid #f9ab00;"></span> Restoration Boundary</span>
+          </div>
+          <div class="legend-right">
+            <span class="mono">guides/mobile/000-state-and-effects.md</span>
+            <span class="wm-sep"></span>
+            <span class="watermark"><span class="wm-mark"></span>LifeMash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+<script>
+window.addEventListener("load", () => {
+  const h = Math.ceil(document.querySelector(".canvas").getBoundingClientRect().height);
+  document.documentElement.setAttribute("data-height", String(h));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모바일 UI DFS 검사 경로</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --canvas: var(--background, light-dark(#f5f7f7, #151b1d));
+  --surface: var(--card, light-dark(#fff, #1d2528));
+  --ink: var(--foreground, light-dark(#17292a, #edf5f4));
+  --muted: var(--muted-foreground, light-dark(#536668, #b8c9c9));
+  --line: var(--border, light-dark(#d6dfe0, #425358));
+  --tone: light-dark(#edf2f2, #273337);
+  --teal: light-dark(#12604e, #a3decf);
+  --teal-bg: light-dark(#e6f3ee, #243e38);
+  --teal-line: light-dark(#8bbcae, #63978b);
+  --edge: light-dark(#6c8886, #a2b8b7);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--canvas); color: var(--ink); }
+::selection { background: var(--teal-bg); color: var(--ink); }
+main { display: flex; flex-direction: column; height: 100dvh; min-height: 410px; padding: 12px clamp(8px, 1.4vw, 22px) 8px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 14px; }
+h1 { margin: 0; font-size: clamp(21px, 2.4vw, 29px); line-height: 1.2; letter-spacing: -.027em; }
+h2, h3, p, ul, ol, dl, dd { margin: 0; }
+code, .step { font-family: var(--mono); }
+.meta, .summary, .remarks { color: var(--muted); font-size: 13px; }
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 7px 12px; margin: 9px 0 6px; }
+.pickers, .mode { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; max-width: 100%; }
+select, input, button {
+  min-height: 39px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface); color: var(--ink); font: inherit;
+}
+select { max-width: min(75vw, 350px); }
+button { cursor: pointer; }
+button:hover { background: var(--tone); }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.mode { flex-wrap: nowrap; padding: 3px; gap: 3px; background: var(--tone); border-radius: 8px; }
+.mode button { min-height: 33px; background: transparent; border-color: transparent; padding-block: 4px; white-space: nowrap; }
+.mode [aria-pressed="true"] { color: var(--teal); background: var(--surface); border-color: var(--line); font-weight: 650; }
+.summary { margin-bottom: 7px; }
+.workbench {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr);
+  position: relative; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.workbench[data-details="true"] { grid-template-columns: minmax(0, 1fr) minmax(230px, 290px); }
+.workspace, aside { min-width: 0; min-height: 0; }
+.workspace { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.workspace-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px;
+  min-height: 49px; padding: 6px 12px; border-bottom: 1px solid var(--line);
+}
+.workspace-head h2 { font-size: 16px; }
+.workspace-tools, .graph-tools, .zoom-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.workspace-tools { justify-content: flex-end; }
+.zoom-tools { flex-wrap: nowrap; gap: 3px; }
+.zoom-tools button, #details-toggle { min-height: 33px; padding-block: 4px; font-size: 13px; }
+.zoom-tools button { min-width: 34px; padding-inline: 7px; }
+#zoom-reset { min-width: 52px; font-variant-numeric: tabular-nums; }
+.search { width: clamp(128px, 22vw, 260px); }
+.search input { width: 100%; font-size: 14px; }
+.surface { position: relative; overflow: auto; min-height: 0; }
+.surface[data-graph="true"] { overflow: hidden; touch-action: none; cursor: grab; overscroll-behavior: contain; user-select: none; }
+.surface[data-panning="true"] { cursor: grabbing; }
+.graph-stage { position: absolute; inset: 0 auto auto 0; width: max-content; transform-origin: 0 0; }
+.graph-stage.focus { width: 100%; }
+aside {
+  border-left: 1px solid var(--line); padding: 20px 18px; overflow-wrap: anywhere;
+  overflow: auto;
+}
+aside h2 { font-size: 16px; margin-bottom: 12px; }
+aside h3 { margin: 19px 0 7px; font-size: 13px; }
+aside dl { display: grid; gap: 3px; font-size: 13px; }
+aside dt:not(:first-child) { margin-top: 5px; }
+aside dt, .breadcrumb, .site-list small { color: var(--muted); }
+aside code, .site-list code { font-size: 12px; }
+aside dd { min-width: 0; }
+aside .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.steps span { padding: 3px 7px; background: var(--tone); border-radius: 4px; font-size: 13px; }
+.breadcrumb, .site-list { list-style: none; padding: 0; }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 12px; }
+.breadcrumb li:not(:last-child)::after { content: "/"; margin-left: 6px; color: var(--edge); }
+.breadcrumb button { min-height: 26px; padding: 0 2px; border: 0; color: var(--teal); font-size: inherit; overflow-wrap: anywhere; text-align: left; }
+.breadcrumb [aria-current] { padding: 4px 2px 0; color: var(--ink); }
+.site-list { display: grid; gap: 5px; }
+.site-list button { width: 100%; text-align: left; display: grid; gap: 2px; }
+.site-list [aria-current] { border-color: var(--teal-line); background: var(--teal-bg); }
+.tree { padding: 0 13px 8px; }
+.tree-header, .tree-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; align-items: center; min-width: 0; }
+.tree-header { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 9px; color: var(--muted); font-size: 12px; }
+.tree-header :not(:first-child), .step { text-align: right; }
+.tree-row { padding: 0 9px; min-height: 42px; border-radius: 5px; color: var(--ink); }
+.tree-row:hover { background: var(--tone); }
+.tree-row[data-inspected="true"] { background: var(--teal-bg); color: var(--ink); }
+.tree-row > .step { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tree-row .step.enter { color: var(--teal); }
+.tree-symbol {
+  display: flex; align-items: center; min-width: 0; gap: 4px;
+  padding-inline-start: calc(var(--depth) * 19px);
+  background-image: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 19px);
+  background-repeat: no-repeat; background-position: 11px center; background-size: calc(var(--depth) * 19px) 100%;
+}
+.disclosure, .leaf-spacer { flex: 0 0 28px; width: 28px; }
+.disclosure {
+  display: grid; place-items: center; min-height: 35px; padding: 0; border: 0; background: transparent;
+}
+.disclosure svg { width: 14px; height: 14px; }
+.disclosure[aria-expanded="true"] svg { transform: rotate(90deg); }
+.inspect {
+  min-width: 0; min-height: 40px; padding: 5px 3px; background: transparent; border: 0;
+  color: inherit; text-align: left; font: 600 13px/1.35 var(--mono); overflow-wrap: anywhere;
+}
+.inspect:hover { background: transparent; }
+.inspect.matched { color: var(--teal); }
+.ref { color: var(--teal); font-size: 11px; margin-left: 5px; font-family: system-ui, sans-serif; font-weight: 550; }
+.ref.cycle, .ref.unresolved { color: var(--muted); }
+.empty { padding: 21px 13px; color: var(--muted); font-size: 14px; }
+.focus-graph { --flow-axis: horizontal; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; padding: 20px 18px; }
+.focus-column { position: relative; z-index: 1; min-width: 0; }
+.focus-column h3 { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.focus-column ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+.focus-node {
+  display: grid; gap: 3px; width: 100%; min-height: 65px; align-content: center;
+  padding: 9px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px;
+  text-align: left; overflow-wrap: anywhere;
+}
+.focus-node strong { font: 650 12px/1.35 var(--mono); }
+.focus-node small { color: var(--muted); font-size: 11px; }
+.focus-node.anchor { background: var(--teal-bg); border-color: var(--teal-line); }
+.focus-node.anchor small { color: var(--teal); }
+.focus-column .empty { padding: 8px 0; font-size: 13px; }
+.focus-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+svg { display: block; }
+.graph-node { cursor: pointer; }
+.graph-node rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.graph-node.shared rect { fill: var(--teal-bg); }
+.graph-node.unresolved rect { stroke-dasharray: 4 3; }
+.graph-node:hover rect, .graph-node:focus rect, .graph-node[aria-pressed="true"] rect { stroke: var(--teal); stroke-width: 2; }
+.graph-node text { fill: var(--ink); }
+.graph-node .visit-number { fill: var(--muted); font: 11px var(--mono); }
+.graph-node .graph-name { font: 12px var(--mono); }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.4; }
+.edge.reference { stroke-dasharray: 5 4; }
+.edge.selected { stroke: var(--teal); stroke-width: 2.2; }
+.marker { fill: var(--edge); }
+.remarks { margin-top: 3px; overflow-wrap: anywhere; }
+.remarks summary { cursor: pointer; }
+.remarks[open] { max-height: 15dvh; overflow: auto; }
+.remarks ul { padding-left: 22px; }
+.report-notes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+@media (max-width: 950px) {
+  .workbench[data-details="true"] { grid-template-columns: minmax(0, 1fr) minmax(205px, 245px); }
+  .focus-graph { gap: 18px; padding-inline: 12px; }
+}
+@media (max-width: 730px) {
+  .workbench[data-details="true"] { grid-template-columns: minmax(0, 1fr); }
+  aside {
+    position: absolute; z-index: 3; inset: 50px 0 0 auto; width: min(310px, 88%);
+    background: var(--surface);
+  }
+  .toolbar { align-items: end; gap: 6px; }
+  .workspace-head { padding-inline: 8px; }
+  .workspace-head h2 { font-size: 14px; }
+  .workspace-tools { justify-content: flex-start; }
+  .mode button, #details-toggle { padding-inline: 8px; }
+  .zoom-tools { gap: 2px; }
+  .zoom-tools button { min-width: 28px; }
+  #zoom-reset { min-width: 46px; }
+  .pickers label { max-width: 48%; }
+  .pickers select { min-width: 0; max-width: 100%; }
+  .tree-header, .tree-row { grid-template-columns: minmax(0, 1fr) 42px 42px; padding-inline: 4px; }
+  .tree { padding-inline: 6px; }
+  .tree-symbol { padding-inline-start: calc(var(--depth) * 9px); background-image: none; }
+  .disclosure, .leaf-spacer { flex-basis: 22px; width: 22px; }
+  .focus-graph { --flow-axis: vertical; grid-template-columns: minmax(0, 1fr); gap: 23px; }
+  .focus-column ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .focus-column li:only-child { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>모바일 UI 검사 경로</h1>
+    <p class="meta" id="revision"></p>
+  </header>
+  <div class="toolbar">
+    <div class="pickers">
+      <label>플랫폼<select id="platform"></select></label>
+      <label>시작점<select id="root"></select></label>
+    </div>
+    <div class="mode" role="group" aria-label="경로 보기">
+      <button type="button" id="tree-mode" aria-pressed="true">트리</button>
+      <button type="button" id="graph-mode" aria-pressed="false">그래프</button>
+    </div>
+  </div>
+  <p class="summary" id="summary" aria-live="polite"></p>
+  <div class="workbench" id="workbench">
+    <section class="workspace" aria-labelledby="view-title">
+      <div class="workspace-head">
+        <h2 id="view-title">DFS 방문 순서</h2>
+        <div class="workspace-tools">
+          <div class="search" id="tree-tools">
+            <input id="search" type="search" aria-label="함수 찾기" placeholder="함수 찾기" autocomplete="off">
+          </div>
+          <div class="graph-tools" id="graph-tools" hidden>
+            <div class="mode" role="group" aria-label="그래프 범위">
+              <button type="button" id="graph-focus" aria-pressed="true">선택 주변</button>
+              <button type="button" id="graph-all" aria-pressed="false">전체</button>
+            </div>
+            <div class="zoom-tools" role="group" aria-label="그래프 확대 및 축소">
+              <button type="button" id="zoom-out" aria-label="축소">−</button>
+              <button type="button" id="zoom-reset" aria-label="확대 비율 100퍼센트로 초기화">100%</button>
+              <button type="button" id="zoom-in" aria-label="확대">+</button>
+              <button type="button" id="zoom-fit">맞춤</button>
+            </div>
+          </div>
+          <button type="button" id="details-toggle" aria-expanded="false" aria-controls="inspection">상세</button>
+        </div>
+      </div>
+      <div tabindex="0" class="surface" id="surface" aria-label="검사 경로"></div>
+    </section>
+    <aside aria-label="선택한 호출" id="inspection" hidden></aside>
+  </div>
+  <div class="report-notes">
+    <p class="remarks">정적 소스 순회입니다. 라이브러리와 런타임에 결정되는 호출은 검사 범위에 포함되지 않습니다.</p>
+    <p class="remarks" id="gesture-help" hidden>핀치로 확대·축소, 드래그로 이동</p>
+  </div>
+  <details class="remarks" id="diagnostics"><summary></summary><ul></ul></details>
+</main>
+<script type="application/json" id="report-data"><!-- DFS_DATA --></script>
+<script>
+"use strict";
+const report = JSON.parse(document.getElementById("report-data").textContent);
+const platform = document.getElementById("platform");
+const root = document.getElementById("root");
+const surface = document.getElementById("surface");
+const inspection = document.getElementById("inspection");
+const treeMode = document.getElementById("tree-mode");
+const graphMode = document.getElementById("graph-mode");
+const graphFocus = document.getElementById("graph-focus");
+const graphAll = document.getElementById("graph-all");
+const search = document.getElementById("search");
+const details = document.getElementById("details-toggle");
+const detailOpen = {tree: matchMedia("(min-width: 731px)").matches, graph: false};
+const labels = { android: "Android Compose", ios: "iOS SwiftUI" };
+const kindLabel = { shared: "공통 호출", cycle: "순환 호출", unresolved: "대상 미확정" };
+const query = new URLSearchParams(location.search || location.hash.slice(1));
+let mode = "tree";
+let selected = 0;
+let graphScope = "focus";
+let expanded = new Set([0]);
+let graphObserver;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function svgElement(tag, attributes) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  return node;
+}
+function addOption(select, value, label) {
+  const option = element("option", label);
+  option.value = value;
+  select.append(option);
+}
+function current() {
+  const data = report.platforms[platform.value];
+  return [data, data.roots[Number(root.value)][1]];
+}
+function basename(file) {
+  return file.split("/").at(-1);
+}
+function locationText(data, visit) {
+  const [node, edge] = visit;
+  if (edge === null) return data.nodes[node][1] + ":" + data.nodes[node][2];
+  const [caller, , line, column] = data.edges[edge];
+  return data.nodes[caller][1] + ":" + line + ":" + column;
+}
+function nameOf(data, visit) {
+  return visit[0] === null ? data.edges[visit[1]][4] : data.nodes[visit[0]][0];
+}
+function ancestry(visits, index) {
+  const path = [];
+  for (let next = index; next !== null; next = visits[next][2]) path.unshift(next);
+  return path;
+}
+function button(text, action, className) {
+  const node = element("button", text, className);
+  node.type = "button";
+  node.addEventListener("click", action);
+  return node;
+}
+function compactLocation(text) {
+  const [file, line, column] = basename(text).split(":");
+  return file + " · " + line + (column ? ":" + column : "");
+}
+function setFocus(index, restoreFocus = false) {
+  selected = index;
+  if (mode === "tree") {
+    const [, visits] = current();
+    for (const ancestor of ancestry(visits, index).slice(0, -1)) expanded.add(ancestor);
+  }
+  renderSurface();
+  if (mode === "tree" && search.value && !surface.querySelector(`[data-visit="${index}"]`)) {
+    search.value = "";
+    renderSurface();
+  }
+  if (!restoreFocus) return;
+  const control = surface.querySelector(`[data-visit="${index}"] .inspect, .graph-node[data-visit="${index}"]`);
+  (control || surface.querySelector(".focus-node.anchor") || surface).focus({preventScroll: true});
+  if (control && mode === "tree") control.scrollIntoView({block: "nearest"});
+}
+function inspect(index) {
+  selected = index;
+  const [data, visits] = current();
+  const visit = visits[index];
+  const [node, incoming, , enter, leave, previous, kind] = visit;
+  inspection.replaceChildren(element("h2", nameOf(data, visit)));
+  const steps = element("div", undefined, "steps");
+  steps.append(element("span", `진입 ${enter}`));
+  steps.append(element("span", leave === null ? kindLabel[kind] : `복귀 ${leave}`));
+  inspection.append(steps);
+
+  const properties = element("dl");
+  function addLocation(label, location) {
+    const line = element("code", compactLocation(location));
+    line.title = location;
+    const value = element("dd");
+    value.append(line);
+    properties.append(element("dt", label), value);
+  }
+  if (node !== null) {
+    const [, file, line] = data.nodes[node];
+    addLocation("정의", `${file}:${line}`);
+  }
+  if (incoming !== null) addLocation("호출부", locationText(data, visit));
+  if (previous !== null) {
+    const value = element("dd");
+    const first = button(`단계 ${visits[previous][3]}`, () => setFocus(previous, true));
+    value.append(first);
+    properties.append(element("dt", "최초 방문"), value);
+  }
+  if (properties.childElementCount) inspection.append(properties);
+
+  const path = ancestry(visits, index);
+  if (path.length > 1) {
+    const breadcrumb = element("ol", undefined, "breadcrumb");
+    for (const i of path) {
+      const item = element("li");
+      if (i === index) {
+        const currentName = element("span", nameOf(data, visits[i]));
+        currentName.setAttribute("aria-current", "step");
+        item.append(currentName);
+      } else {
+        item.append(button(nameOf(data, visits[i]), () => setFocus(i, true)));
+      }
+      breadcrumb.append(item);
+    }
+    inspection.append(element("h3", "방문 경로"), breadcrumb);
+  }
+
+  if (node !== null) {
+    const sites = visits.flatMap((entry, i) => entry[0] === node && entry[1] !== null ? [i] : []);
+    if (sites.length > 1) {
+      const list = element("ul", undefined, "site-list");
+      for (const i of sites) {
+        const site = element("li");
+        const control = button(undefined, () => {
+          if (mode === "tree") setFocus(i, true);
+          else {
+            inspect(i);
+            inspection.querySelector(".site-list [aria-current]")?.focus({preventScroll: true});
+          }
+        });
+        control.append(element("code", compactLocation(locationText(data, visits[i]))), element("small", `단계 ${visits[i][3]}`));
+        control.title = locationText(data, visits[i]);
+        if (i === selected) control.setAttribute("aria-current", "step");
+        site.append(control);
+        list.append(site);
+      }
+      inspection.append(element("h3", `호출 위치 ${sites.length}곳`), list);
+    }
+  }
+
+  for (const item of surface.querySelectorAll("[data-visit]")) {
+    const occurrence = Number(item.dataset.visit);
+    if (mode === "graph") {
+      item.setAttribute("aria-pressed", String(node === null ? occurrence === selected : visits[occurrence][0] === node));
+    } else {
+      item.dataset.inspected = String(occurrence === selected);
+      const control = item.querySelector(".inspect");
+      if (occurrence === selected) control.setAttribute("aria-current", "step");
+      else control.removeAttribute("aria-current");
+    }
+  }
+  if (mode === "graph" && graphScope === "all") {
+    for (const edge of surface.querySelectorAll("[data-source]")) {
+      edge.classList.toggle("selected", node !== null && (Number(edge.dataset.source) === node || edge.dataset.target === String(node)));
+    }
+  }
+}
+
+function showTree(data, visits) {
+  const filter = search.value.trim().toLowerCase();
+  const matching = filter ? new Set(visits.flatMap((visit, i) => nameOf(data, visit).toLowerCase().includes(filter) ? [i] : [])) : null;
+  if (matching?.size === 0) {
+    surface.append(element("p", "일치하는 함수가 없습니다.", "empty"));
+    return;
+  }
+  const included = matching ? new Set([...matching].flatMap(index => ancestry(visits, index))) : null;
+  const children = visits.map(() => []);
+  visits.forEach((visit, index) => {
+    if (visit[2] !== null && (!included || included.has(index))) children[visit[2]].push(index);
+  });
+
+  const tree = element("div", undefined, "tree");
+  const header = element("div", undefined, "tree-header");
+  header.append(element("span", "함수 / 뷰"), element("span", "진입"), element("span", "복귀"));
+  tree.append(header);
+  function appendRows(index, depth) {
+    const visit = visits[index];
+    const [, , , enter, leave, previous, kind] = visit;
+    const name = nameOf(data, visit);
+    const row = element("div", undefined, "tree-row");
+    row.dataset.visit = index;
+    const nameCell = element("div", undefined, "tree-symbol");
+    nameCell.style.setProperty("--depth", depth);
+    if (children[index].length && !matching) {
+      const disclosure = button(undefined, () => {
+        if (expanded.has(index)) expanded.delete(index);
+        else expanded.add(index);
+        renderSurface();
+        surface.querySelector(`[data-visit="${index}"] .disclosure`)?.focus({preventScroll: true});
+      }, "disclosure");
+      disclosure.setAttribute("aria-expanded", String(expanded.has(index)));
+      disclosure.setAttribute("aria-label", `${name} 하위 호출 ${expanded.has(index) ? "접기" : "펼치기"}`);
+      const icon = svgElement("svg", {viewBox: "0 0 16 16", "aria-hidden": "true"});
+      icon.append(svgElement("path", {d: "m6 4 4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": 1.5}));
+      disclosure.append(icon);
+      nameCell.append(disclosure);
+    } else {
+      nameCell.append(element("span", undefined, "leaf-spacer"));
+    }
+    const select = button(name, () => inspect(index), "inspect");
+    select.setAttribute("aria-label", leave === null
+      ? `${name}, 진입 ${enter}, ${kindLabel[kind]}`
+      : `${name}, 진입 ${enter}, 복귀 ${leave}`);
+    if (kindLabel[kind]) {
+      select.append(element("span", kindLabel[kind] + (previous === null ? "" : ` · 최초 ${visits[previous][3]}`), `ref ${kind}`));
+    }
+    if (matching?.has(index)) select.classList.add("matched");
+    nameCell.append(select);
+    const steps = [element("span", String(enter), "step enter"), element("span", leave === null ? "—" : String(leave), "step")];
+    for (const step of steps) step.setAttribute("aria-hidden", "true");
+    row.append(nameCell, ...steps);
+    tree.append(row);
+    if (matching || expanded.has(index)) {
+      for (const child of children[index]) appendRows(child, depth + 1);
+    }
+  }
+  appendRows(0, 0);
+  surface.append(tree);
+}
+
+function showFocusGraph(data, visits, host) {
+  const visit = visits[selected];
+  const canonical = visit[5] ?? selected;
+  const incoming = [];
+  const outgoing = [];
+  visits.forEach((candidate, index) => {
+    const parent = candidate[2];
+    if (parent === null) return;
+    if (visit[0] === null ? index === selected : candidate[0] === visit[0]) incoming.push([parent, index]);
+    if (parent === canonical) outgoing.push([index, index]);
+  });
+  const graph = element("div", undefined, "focus-graph");
+  const svg = svgElement("svg", {class: "focus-edges", "aria-hidden": "true"});
+  graph.append(svg);
+  const lines = [];
+
+  function relatedColumn(title, relations, side) {
+    const column = element("section", undefined, "focus-column");
+    column.append(element("h3", title));
+    const groups = new Map();
+    for (const [target, site] of relations) {
+      const key = visits[target][0] ?? `unresolved-${target}`;
+      const group = groups.get(key) || {target, sites: []};
+      group.sites.push(site);
+      groups.set(key, group);
+    }
+    if (!groups.size) {
+      column.append(element("p", side === "in" ? "이 범위에 호출부가 없습니다." : "하위 호출이 없습니다.", "empty"));
+    } else {
+      const list = element("ul");
+      for (const {target, sites} of groups.values()) {
+        const item = element("li");
+        const first = visits[sites[0]];
+        const control = button(undefined, () => setFocus(target, true), "focus-node");
+        control.append(
+          element("strong", nameOf(data, visits[target])),
+          element("small", sites.length === 1 ? compactLocation(locationText(data, first)) : `호출 위치 ${sites.length}곳`)
+        );
+        item.append(control);
+        list.append(item);
+        lines.push({control, side, isReference: sites.every(site => visits[site][6] !== "visit")});
+      }
+      column.append(list);
+    }
+    return column;
+  }
+
+  const center = element("section", undefined, "focus-column current");
+  const anchor = element("div", undefined, "focus-node anchor");
+  anchor.tabIndex = -1;
+  anchor.append(
+    element("strong", nameOf(data, visit)),
+    element("small", visit[6] === "visit" ? `진입 ${visit[3]} · 복귀 ${visit[4]}` : `단계 ${visit[3]} · ${kindLabel[visit[6]]}`)
+  );
+  center.append(element("h3", "선택한 함수"), anchor);
+  graph.append(relatedColumn("이 함수를 호출", incoming, "in"), center, relatedColumn("이 함수가 호출", outgoing, "out"));
+  host.append(graph);
+  graphObserver = new ResizeObserver(() => {
+    svg.replaceChildren(arrowMarker("focus-arrow"));
+    const origin = graph.getBoundingClientRect();
+    const middle = anchor.getBoundingClientRect();
+    const vertical = getComputedStyle(graph).getPropertyValue("--flow-axis").trim() === "vertical";
+    for (const {control, side, isReference} of lines) {
+      const neighbor = control.getBoundingClientRect();
+      const from = side === "in" ? neighbor : middle;
+      const to = side === "in" ? middle : neighbor;
+      const x1 = ((vertical ? from.left + from.width / 2 : from.right) - origin.left) / viewport.scale;
+      const y1 = ((vertical ? from.bottom : from.top + from.height / 2) - origin.top) / viewport.scale;
+      const x2 = ((vertical ? to.left + to.width / 2 : to.left) - origin.left) / viewport.scale;
+      const y2 = ((vertical ? to.top : to.top + to.height / 2) - origin.top) / viewport.scale;
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2;
+      const curve = vertical
+        ? `M${x1},${y1} C${x1},${midY} ${x2},${midY} ${x2},${y2}`
+        : `M${x1},${y1} C${midX},${y1} ${midX},${y2} ${x2},${y2}`;
+      svg.append(svgElement("path", {
+        d: curve,
+        class: isReference ? "edge reference" : "edge",
+        "marker-end": "url(#focus-arrow)",
+      }));
+    }
+  });
+  graphObserver.observe(graph);
+}
+function arrowMarker(id) {
+  const definitions = svgElement("defs", {});
+  const marker = svgElement("marker", {id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto"});
+  marker.append(svgElement("path", {d: "M0 0 L10 5 L0 10 Z", class: "marker"}));
+  definitions.append(marker);
+  return definitions;
+}
+function showGraph(data, visits, host) {
+  // 최초 방문 깊이로 노드를 배치하고, 재호출은 기존 노드에 간선만 연결합니다.
+  const nodeWidth = 275;
+  const nodeHeight = 45;
+  const ranks = [];
+  const positions = new Map();
+  const depths = [];
+  const keyOf = (visit, index) => visit[0] === null ? `unknown-${index}` : visit[0];
+  visits.forEach((visit, index) => {
+    const depth = visit[2] === null ? 0 : depths[visit[2]] + 1;
+    depths.push(depth);
+    const key = keyOf(visit, index);
+    if (positions.has(key)) {
+      positions.get(key).count += 1;
+      return;
+    }
+    const rank = ranks[depth] || (ranks[depth] = []);
+    const point = {x: 18 + depth * 331, y: 18 + rank.length * 63, index, count: 1};
+    rank.push(point);
+    positions.set(key, point);
+  });
+  const width = Math.max(340, ranks.length * 331);
+  const height = Math.max(270, ...Array.from(ranks, rows => (rows?.length || 0) * 63 + 20));
+  const svg = svgElement("svg", {width, height, viewBox: `0 0 ${width} ${height}`, "aria-label": "선택한 진입점의 호출 그래프"});
+  svg.append(arrowMarker("arrow"));
+  visits.forEach((visit, i) => {
+    const [, , parent, , , , kind] = visit;
+    if (parent === null) return;
+    const caller = visits[parent];
+    const start = positions.get(keyOf(caller, parent));
+    const end = positions.get(keyOf(visit, i));
+    const x = start.x + nodeWidth;
+    const y = start.y + nodeHeight / 2;
+    const targetX = end.x;
+    const targetY = end.y + nodeHeight / 2;
+    const bend = x + 26;
+    let path;
+    if (targetX > x) {
+      path = `M${x},${y} C${bend},${y} ${targetX - 26},${targetY} ${targetX},${targetY}`;
+    } else {
+      path = `M${x},${y} H${bend} V${end.y + nodeHeight + 8} H${targetX - 9} V${targetY} H${targetX}`;
+    }
+    const line = svgElement("path", {d: path, class: kind === "visit" ? "edge" : "edge reference", "marker-end": "url(#arrow)"});
+    line.dataset.source = caller[0];
+    line.dataset.target = visit[0];
+    const tooltip = svgElement("title", {});
+    tooltip.textContent = locationText(data, visit);
+    line.append(tooltip);
+    svg.append(line);
+  });
+  for (const point of positions.values()) {
+    const visit = visits[point.index];
+    const group = svgElement("g", {
+      class: "graph-node" + (point.count > 1 ? " shared" : visit[0] === null ? " unresolved" : ""),
+      transform: `translate(${point.x} ${point.y})`, tabindex: 0, role: "button",
+      "aria-label": nameOf(data, visit),
+    });
+    group.dataset.visit = point.index;
+    group.append(svgElement("rect", {width: nodeWidth, height: nodeHeight, rx: 7}));
+    const symbol = nameOf(data, visit);
+    const name = svgElement("text", {x: 9, y: 18, class: "graph-name"});
+    name.textContent = symbol.length > 34 ? symbol.slice(0, 33) + "…" : symbol;
+    const numbers = svgElement("text", {x: 9, y: 35, class: "visit-number"});
+    numbers.textContent = `단계 ${visit[3]}` + (point.count > 1 ? ` · 호출 ${point.count}회` : "");
+    group.append(name, numbers);
+    group.addEventListener("click", () => inspect(point.index));
+    group.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); inspect(point.index); }
+    });
+    svg.append(group);
+  }
+  host.append(svg);
+}
+
+class GraphViewport {
+  constructor(surface) {
+    this.surface = surface;
+    this.reset();
+    this.pointers = new Map();
+    this.blockClickUntil = 0;
+    surface.addEventListener("wheel", event => {
+      if (!this.stage) return;
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientHeight : 1;
+      if (event.ctrlKey || event.metaKey) {
+        this.zoomAt(this.scale * Math.exp(-event.deltaY * unit * 0.008), this.point(event));
+      } else {
+        this.pan(-event.deltaX * unit, -event.deltaY * unit);
+      }
+    }, {passive: false});
+    surface.addEventListener("pointerdown", event => {
+      if (!this.stage || event.button !== 0 || this.pointers.size === 2) return;
+      if (this.pointers.size === 0) {
+        this.dragging = false;
+        this.blockClickUntil = 0;
+      }
+      this.pointers.set(event.pointerId, this.point(event));
+    });
+    surface.addEventListener("pointermove", event => this.move(event));
+    surface.addEventListener("pointerup", event => this.finish(event));
+    surface.addEventListener("pointercancel", event => this.finish(event));
+    surface.addEventListener("lostpointercapture", event => {
+      // 터치 캡처가 노드에서 캔버스로 옮겨질 때는 제스처를 계속 추적합니다.
+      if (event.target === surface) this.finish(event);
+    });
+    surface.addEventListener("pointerleave", event => {
+      if (!surface.hasPointerCapture(event.pointerId)) this.finish(event);
+    });
+    surface.addEventListener("click", event => {
+      if (this.stage && event.detail && performance.now() < this.blockClickUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+    surface.addEventListener("gesturestart", event => {
+      if (!this.stage) return;
+      event.preventDefault();
+      this.gestureStartScale = this.scale;
+    }, {passive: false});
+    surface.addEventListener("gesturechange", event => {
+      if (!this.stage) return;
+      event.preventDefault();
+      if (this.pointers.size < 2 && this.gestureStartScale && Number.isFinite(event.scale)) {
+        this.zoomAt(this.gestureStartScale * event.scale, this.point(event));
+      }
+    }, {passive: false});
+    surface.addEventListener("gestureend", () => { this.gestureStartScale = null; });
+    surface.addEventListener("keydown", event => {
+      if (!this.stage || event.ctrlKey || event.metaKey || event.altKey) return;
+      const panning = {ArrowLeft: [48, 0], ArrowRight: [-48, 0], ArrowUp: [0, 48], ArrowDown: [0, -48]};
+      if (event.key === "+" || event.key === "=") this.zoomAt(this.scale * 1.25);
+      else if (event.key === "-") this.zoomAt(this.scale / 1.25);
+      else if (event.key === "0") this.reset();
+      else if (Object.hasOwn(panning, event.key)) this.pan(...panning[event.key]);
+      else return;
+      event.preventDefault();
+    });
+  }
+
+  attach(stage) {
+    this.stage = stage;
+    this.surface.dataset.graph = String(Boolean(stage));
+    if (stage) this.apply();
+    else if (this.pointers.size) {
+      this.pointers.clear();
+      this.dragging = false;
+      this.surface.dataset.panning = "false";
+    }
+  }
+
+  center() {
+    return {x: this.surface.clientWidth / 2, y: this.surface.clientHeight / 2};
+  }
+
+  point(event) {
+    const rect = this.surface.getBoundingClientRect();
+    if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return this.center();
+    return {x: event.clientX - rect.left, y: event.clientY - rect.top};
+  }
+
+  move(event) {
+    const before = this.pointers.get(event.pointerId);
+    if (!this.stage || !before) return;
+    const after = this.point(event);
+    const other = [...this.pointers].find(([id]) => id !== event.pointerId)?.[1];
+    if (other) {
+      const previousDistance = Math.hypot(other.x - before.x, other.y - before.y);
+      const currentDistance = Math.hypot(other.x - after.x, other.y - after.y);
+      if (previousDistance > 0 && currentDistance > 0) {
+        const oldCenter = {x: (other.x + before.x) / 2, y: (other.y + before.y) / 2};
+        const newCenter = {x: (other.x + after.x) / 2, y: (other.y + after.y) / 2};
+        this.zoomAt(this.scale * currentDistance / previousDistance, oldCenter, newCenter);
+      }
+    } else {
+      if (!this.dragging && Math.hypot(after.x - before.x, after.y - before.y) < 4) return;
+      this.pan(after.x - before.x, after.y - before.y);
+    }
+    this.pointers.set(event.pointerId, after);
+    this.dragging = true;
+    this.surface.dataset.panning = "true";
+    if (!this.surface.hasPointerCapture(event.pointerId)) this.surface.setPointerCapture(event.pointerId);
+  }
+
+  finish(event) {
+    if (!this.pointers.delete(event.pointerId)) return;
+    if (this.dragging) this.blockClickUntil = performance.now() + 180;
+    if (this.pointers.size === 0) {
+      this.dragging = false;
+      this.surface.dataset.panning = "false";
+    }
+  }
+
+  zoomAt(scale, from = this.center(), to = from) {
+    if (!this.stage) return;
+    const next = Math.max(0.04, Math.min(4, scale));
+    const ratio = next / this.scale;
+    this.x = to.x - (from.x - this.x) * ratio;
+    this.y = to.y - (from.y - this.y) * ratio;
+    this.scale = next;
+    this.apply();
+  }
+
+  pan(x, y) {
+    this.x += x;
+    this.y += y;
+    this.apply();
+  }
+
+  fit() {
+    if (!this.stage) return;
+    const {offsetWidth: width, offsetHeight: height} = this.stage;
+    const {clientWidth, clientHeight} = this.surface;
+    if (!width || !height || !clientWidth || !clientHeight) return;
+    this.scale = Math.max(0.04, Math.min(1, (clientWidth - 20) / width, (clientHeight - 20) / height));
+    this.x = (clientWidth - width * this.scale) / 2;
+    this.y = (clientHeight - height * this.scale) / 2;
+    this.apply();
+  }
+
+  reset() {
+    this.scale = 1;
+    this.x = 0;
+    this.y = 0;
+    if (this.stage) this.apply();
+  }
+
+  apply() {
+    const {clientWidth, clientHeight} = this.surface;
+    const width = this.stage.offsetWidth * this.scale;
+    const height = this.stage.offsetHeight * this.scale;
+    const visibleX = Math.min(64, clientWidth / 2, width);
+    const visibleY = Math.min(64, clientHeight / 2, height);
+    this.x = Math.max(visibleX - width, Math.min(clientWidth - visibleX, this.x));
+    this.y = Math.max(visibleY - height, Math.min(clientHeight - visibleY, this.y));
+    this.stage.style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.scale})`;
+    document.getElementById("zoom-reset").textContent = `${Math.round(this.scale * 100)}%`;
+  }
+}
+const viewport = new GraphViewport(surface);
+
+function updateDetails() {
+  const open = detailOpen[mode];
+  inspection.hidden = !open;
+  details.setAttribute("aria-expanded", String(open));
+  document.getElementById("workbench").dataset.details = String(open);
+}
+
+function renderSurface() {
+  const [data, visits] = current();
+  graphObserver?.disconnect();
+  surface.replaceChildren();
+  const graph = mode === "graph";
+  updateDetails();
+  document.getElementById("tree-tools").hidden = graph;
+  document.getElementById("graph-tools").hidden = !graph;
+  document.getElementById("gesture-help").hidden = !graph;
+  document.getElementById("view-title").textContent = graph
+    ? (graphScope === "focus" ? "선택한 함수의 호출 관계" : "전체 호출 그래프")
+    : "DFS 방문 순서";
+  if (graph) {
+    const stage = element("div", undefined, graphScope === "focus" ? "graph-stage focus" : "graph-stage");
+    surface.append(stage);
+    if (graphScope === "focus") showFocusGraph(data, visits, stage);
+    else showGraph(data, visits, stage);
+    viewport.attach(stage);
+  } else {
+    viewport.attach(null);
+    showTree(data, visits);
+  }
+  inspect(selected);
+}
+function render() {
+  const [data, visits] = current();
+  const unique = visits.filter(visit => visit[6] === "visit").length;
+  const repeated = visits.filter(visit => visit[6] === "shared").length;
+  const cycles = visits.filter(visit => visit[6] === "cycle").length;
+  const unresolved = visits.filter(visit => visit[6] === "unresolved").length;
+  const counts = [`함수 본문 ${unique}개`, `공통 호출 ${repeated}건`];
+  if (cycles) counts.push(`순환 ${cycles}건`);
+  if (unresolved) counts.push(`미확정 ${unresolved}건`);
+  document.getElementById("summary").textContent = counts.join(" · ");
+  const diagnostics = document.getElementById("diagnostics");
+  diagnostics.hidden = data.errors.length === 0;
+  diagnostics.querySelector("summary").textContent = `구문 파서 진단 ${data.errors.length}건`;
+  diagnostics.querySelector("ul").replaceChildren(
+    ...data.errors.map(([file, line]) => element("li", `${file}:${line}`))
+  );
+  renderSurface();
+}
+function resetRoot(step) {
+  const [, visits] = current();
+  selected = Math.max(0, visits.findIndex(visit => visit[3] === step));
+  expanded = new Set([0, ...visits.flatMap((visit, i) => visit[2] === 0 ? [i] : []), ...ancestry(visits, selected).slice(0, -1)]);
+  search.value = "";
+  surface.scrollTo(0, 0);
+  viewport.reset();
+  render();
+}
+function choosePlatform(preferredRoot, step) {
+  root.replaceChildren();
+  const data = report.platforms[platform.value];
+  data.roots.forEach(([index], i) => {
+    const [name, file] = data.nodes[index];
+    addOption(root, i, name === "onCreate" ? basename(file).replace(/\.kt$/, "") : name);
+    if (name === preferredRoot) root.value = i;
+  });
+  resetRoot(step);
+}
+function changeMode(next) {
+  mode = next;
+  treeMode.setAttribute("aria-pressed", String(next === "tree"));
+  graphMode.setAttribute("aria-pressed", String(next === "graph"));
+  surface.scrollTo(0, 0);
+  if (next === "tree") setFocus(selected);
+  else {
+    viewport.reset();
+    renderSurface();
+  }
+}
+function setGraphScope(scope) {
+  graphScope = scope;
+  graphFocus.setAttribute("aria-pressed", String(scope === "focus"));
+  graphAll.setAttribute("aria-pressed", String(scope === "all"));
+  surface.scrollTo(0, 0);
+  viewport.reset();
+  renderSurface();
+}
+const revision = document.getElementById("revision");
+const revisionLabel = /^[0-9a-f]{40}$/.test(report.revision) ? "커밋 " + report.revision.slice(0, 8) : report.revision;
+revision.textContent = revisionLabel;
+revision.title = report.revision;
+for (const key of Object.keys(report.platforms)) addOption(platform, key, labels[key]);
+if (Object.hasOwn(report.platforms, query.get("platform"))) platform.value = query.get("platform");
+platform.addEventListener("change", () => choosePlatform());
+root.addEventListener("change", () => resetRoot());
+search.addEventListener("input", () => { surface.scrollTo(0, 0); renderSurface(); });
+graphFocus.addEventListener("click", () => setGraphScope("focus"));
+graphAll.addEventListener("click", () => setGraphScope("all"));
+treeMode.addEventListener("click", () => changeMode("tree"));
+graphMode.addEventListener("click", () => changeMode("graph"));
+details.addEventListener("click", () => {
+  detailOpen[mode] = !detailOpen[mode];
+  updateDetails();
+});
+document.getElementById("zoom-in").addEventListener("click", () => viewport.zoomAt(viewport.scale * 1.25));
+document.getElementById("zoom-out").addEventListener("click", () => viewport.zoomAt(viewport.scale / 1.25));
+document.getElementById("zoom-reset").addEventListener("click", () => viewport.reset());
+document.getElementById("zoom-fit").addEventListener("click", () => viewport.fit());
+choosePlatform(query.get("root"), Number(query.get("step")));
+</script>
+</body>
+</html>
