@@ -238,8 +238,30 @@ def build_antigravity_manifest(template: dict[str, object]) -> dict[str, object]
         "logo": "assets/logo.svg",
         "suggestedPrompts": [
             "/canon 이 작업에 맞는 Canon 원칙과 가이드를 찾아줘",
+            "canon 모드 켜줘",
             "/canon 현재 변경의 상태 소유권과 실행 경계를 점검해줘",
         ],
+    }
+
+
+def build_antigravity_hooks() -> dict[str, object]:
+    return {
+        "canon-mode": {
+            "SessionStart": [
+                {
+                    "type": "command",
+                    "command": "python3 ./hooks/canon_mode.py",
+                    "timeout": 5,
+                }
+            ],
+            "PreInvocation": [
+                {
+                    "type": "command",
+                    "command": "python3 ./hooks/canon_mode.py",
+                    "timeout": 5,
+                }
+            ],
+        }
     }
 
 
@@ -253,6 +275,7 @@ def build_codex_manifest(template: dict[str, object]) -> dict[str, object]:
         "repository": template["repository"],
         "license": template["license"],
         "skills": "./skills/",
+        "hooks": "./hooks/hooks.json",
         "interface": {
             "displayName": "Canon",
             "shortDescription": "Engineering principles (L0), routing (L1), and stack guides (L2)",
@@ -332,6 +355,15 @@ def render_all(repo_root: Path = ROOT) -> dict[str, RenderedFile]:
         raise GenerationError(f"Missing logo asset: {logo_path}")
     logo_bytes = logo_path.read_bytes()
 
+    hook_script_path = repo_root / "plugin" / "hooks" / "canon_mode.py"
+    codex_hooks_path = repo_root / "plugin" / "hooks" / "hooks.json"
+    if not hook_script_path.exists():
+        raise GenerationError(f"Missing hook script: {hook_script_path}")
+    if not codex_hooks_path.exists():
+        raise GenerationError(f"Missing Codex hooks manifest: {codex_hooks_path}")
+    hook_script_bytes = hook_script_path.read_bytes()
+    codex_hooks_bytes = codex_hooks_path.read_bytes()
+
     output: dict[str, RenderedFile] = {"README.md": RenderedFile(HARNESS_README.encode("utf-8"))}
 
     for target in TARGETS:
@@ -339,9 +371,13 @@ def render_all(repo_root: Path = ROOT) -> dict[str, RenderedFile]:
         if target == "antigravity":
             tree["assets/logo.svg"] = RenderedFile(logo_bytes)
             tree["rules/AGENTS.md"] = RenderedFile(l0_rules.encode("utf-8"))
+            tree["hooks/canon_mode.py"] = RenderedFile(hook_script_bytes, executable=True)
+            tree["hooks.json"] = RenderedFile(format_json(build_antigravity_hooks()))
             tree["plugin.json"] = RenderedFile(format_json(build_antigravity_manifest(template)))
         elif target == "codex":
             tree[".codex-plugin/plugin.json"] = RenderedFile(format_json(build_codex_manifest(template)))
+            tree["hooks/canon_mode.py"] = RenderedFile(hook_script_bytes, executable=True)
+            tree["hooks/hooks.json"] = RenderedFile(codex_hooks_bytes)
             tree["skills/canon/agents/openai.yaml"] = RenderedFile(
                 b"policy:\n  allow_implicit_invocation: false\n"
             )

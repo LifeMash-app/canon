@@ -65,6 +65,24 @@ class GenerateHarnessTreesTest(unittest.TestCase):
         self.assertNotIn("logo", cc_root)
         self.assertNotIn("logo", cc_nested)
         self.assertFalse((self.repo / "harness" / "canon" / "codex" / "plugin.json").exists())
+        self.assertEqual(codex["hooks"], "./hooks/hooks.json")
+
+    def test_hooks_generated_with_executable_bit_for_antigravity_and_codex(self):
+        gen.write_trees(self.repo)
+        agy_hooks = json.loads((self.repo / "harness" / "canon" / "antigravity" / "hooks.json").read_text(encoding="utf-8"))
+        self.assertIn("canon-mode", agy_hooks)
+        self.assertIn("SessionStart", agy_hooks["canon-mode"])
+        self.assertIn("PreInvocation", agy_hooks["canon-mode"])
+
+        codex_hooks = json.loads((self.repo / "harness" / "canon" / "codex" / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+        self.assertIn("SessionStart", codex_hooks["hooks"])
+        self.assertIn("UserPromptSubmit", codex_hooks["hooks"])
+
+        for target in ("antigravity", "codex"):
+            script = self.repo / "harness" / "canon" / target / "hooks" / "canon_mode.py"
+            self.assertTrue(script.is_file())
+            self.assertTrue(bool(script.stat().st_mode & 0o111), f"{script} must be executable")
+        self.assertFalse((self.repo / "harness" / "canon" / "claude-code" / "hooks.json").exists())
 
     def test_l0_rules_match_principles_and_pass_writing_checks(self):
         gen.write_trees(self.repo)

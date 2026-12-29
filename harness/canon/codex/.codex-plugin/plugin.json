@@ -9,6 +9,7 @@
   "repository": "https://github.com/LifeMash-app/canon",
   "license": "MIT",
   "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "Canon",
     "shortDescription": "Engineering principles (L0), routing (L1), and stack guides (L2)",
